@@ -70,6 +70,19 @@ export type Philosopher = {
   influencedBy: string[]
 }
 
+export type KeyWork = {
+  title: string
+  /** Display string, e.g. "1781", "c. 375 BCE", "1739–40". */
+  date: string
+  note?: string
+}
+
+export type KeyWorks = {
+  works: KeyWork[]
+  /** Shown above the list, e.g. when a thinker wrote nothing or authorship is traditional. */
+  note?: string
+}
+
 export type Era = {
   id: EraId
   label: string
