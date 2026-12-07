@@ -70,7 +70,7 @@ export const schools: School[] = [
     wash: "#f8dbe6",
     ring: "#d16b8c",
     ink: "#9a3d5c",
-    x: 1100,
+    x: 1080,
     y: 530,
   },
   {
