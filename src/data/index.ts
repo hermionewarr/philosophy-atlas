@@ -59,6 +59,7 @@ export function assertAtlas() {
   }
   for (const id of Object.keys(readingPaths)) {
     if (!ids.has(id)) throw new Error(`Reading path for missing ${id}`)
+  }
   for (const [id, coverage] of Object.entries(episodeLinks)) {
     if (!ids.has(id)) throw new Error(`Episode links for missing ${id}`)
     if (episodeAlternatives[id]) throw new Error(`${id} has both episodes and an alternative`)
