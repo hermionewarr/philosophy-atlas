@@ -1,5 +1,6 @@
 import { ERAS } from "./eras.ts"
 import { philosophers } from "./philosophers.ts"
+import { readingPaths } from "./reading.ts"
 import { schoolById, schools } from "./schools.ts"
 import type { Era, Philosopher } from "./types.ts"
 import { wikipediaUrl } from "./wikipedia.ts"
@@ -10,6 +11,7 @@ export { portraits } from "./portraits.ts"
 export { wikipediaUrl } from "./wikipedia.ts"
 export { schoolById, schools } from "./schools.ts"
 export { keyWorks } from "./works.ts"
+export { readingPaths } from "./reading.ts"
 
 export const philosopherById = new Map(philosophers.map((person) => [person.id, person]))
 
@@ -53,6 +55,9 @@ export function assertAtlas() {
       if (!ids.has(sourceId)) throw new Error(`${person.id} cites missing ${sourceId}`)
       if (sourceId === person.id) throw new Error(`${person.id} cites itself`)
     }
+  }
+  for (const id of Object.keys(readingPaths)) {
+    if (!ids.has(id)) throw new Error(`Reading path for missing ${id}`)
   }
   for (const school of schools) {
     const members = philosophers.filter((person) => person.schoolId === school.id)

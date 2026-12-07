@@ -75,6 +75,31 @@ export type KeyWorks = {
   note?: string
 }
 
+export type ReadingLink = {
+  label: string
+  url: string
+}
+
+export type ReadingStep = {
+  title: string
+  /** Author or translator, publisher and year, e.g. "Julia Annas. Oxford, 2003". */
+  by?: string
+  why: string
+  links?: ReadingLink[]
+}
+
+/** A graded path from finishing a podcast episode to reading the philosopher's own work. */
+export type ReadingPath = {
+  /** A free, reputable overview to read straight after the episode. */
+  overview: ReadingStep
+  /** An accessible introductory book. */
+  introduction: ReadingStep
+  /** A guide or companion for reading the primary text. */
+  companion: ReadingStep
+  /** Where to start in the philosopher's own work (or the ancient sources, if none survives). */
+  primary: ReadingStep
+}
+
 export type Era = {
   id: EraId
   label: string
