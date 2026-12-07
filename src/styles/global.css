@@ -278,6 +278,22 @@ p { margin: 0; }
 .work-title { font-family: var(--serif); font-style: italic; font-size: 15px; }
 .work-date { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; padding-top: 2px; font-variant-numeric: tabular-nums; }
 .work-note { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.episodes-sub { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.episodes-none { font-size: 14px; margin-top: 6px; }
+.episodes-none a { text-underline-offset: 3px; }
+.episode-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.episode-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.episode-list li:last-child { border-bottom: 1px solid var(--line); }
+.episode-number { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.episode-actions { grid-column: 2; display: flex; gap: 12px; font-size: 12.5px; margin-top: 2px; }
+.episode-actions a { text-underline-offset: 3px; }
 .detail-empty { padding-top: 28px; }
 .detail-empty h2 { font-size: 30px; }
 .detail-empty p + p, .suggest { margin-top: 10px; }
