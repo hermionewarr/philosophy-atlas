@@ -1,6 +1,7 @@
 import { influencedByOf, influencedOf, keyWorks, portraits, primaryEra, schoolById, wikipediaUrl } from "../data/index.ts"
 import { themeLabel } from "../lib/people.ts"
 import { useAtlas } from "../state/atlas-context.ts"
+import { FurtherReading } from "./FurtherReading.tsx"
 import { EpisodeLinks } from "./EpisodeLinks.tsx"
 import { IconBookmark, IconClose } from "./Icons.tsx"
 import { Portrait } from "./Portrait.tsx"
@@ -108,6 +109,7 @@ export function DetailPanel() {
           ) : null}
         </>
       ) : null}
+      <FurtherReading id={selected.id} />
       <EpisodeLinks id={selected.id} name={selected.name} />
       <h3>Influenced by</h3>
       <InfluenceList people={sources} empty="No one else in this atlas is recorded as a direct source." onPick={(id) => select(id, { reveal: true })} />
