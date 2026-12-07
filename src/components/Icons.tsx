@@ -62,6 +62,14 @@ export function IconList({ className }: IconProps) {
   )
 }
 
+export function IconMenu({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M5 7h14M5 12h14M5 17h14" strokeLinecap="round" />
+    </Svg>
+  )
+}
+
 export function IconClose({ className }: IconProps) {
   return (
     <Svg className={className}>

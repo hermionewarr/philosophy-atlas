@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react"
 import { influencedByOf, influencedOf, keyWorks, portraits, primaryEra, schoolById, wikipediaUrl } from "../data/index.ts"
 import { themeLabel } from "../lib/people.ts"
 import { useAtlas } from "../state/atlas-context.ts"
@@ -6,8 +7,80 @@ import { EpisodeLinks } from "./EpisodeLinks.tsx"
 import { IconBookmark, IconClose } from "./Icons.tsx"
 import { Portrait } from "./Portrait.tsx"
 
+type SheetStage = "peek" | "full"
+
+type Drag = { pointerId: number; startY: number; dy: number; active: boolean }
+
+const DRAG_START = 6
+const SNAP = 60
+
 export function DetailPanel() {
   const { selected, select, bookmarks, toggleBookmark } = useAtlas()
+  const [stage, setStage] = useState<SheetStage>("peek")
+  const [dragY, setDragY] = useState<number | null>(null)
+  const dragRef = useRef<Drag | null>(null)
+  const justDragged = useRef(false)
+  const panelRef = useRef<HTMLElement>(null)
+  const selectedId = selected?.id ?? null
+  const wasOpen = useRef(false)
+
+  useEffect(() => {
+    if (!selectedId) {
+      wasOpen.current = false
+      return
+    }
+    if (!wasOpen.current) setStage("peek")
+    wasOpen.current = true
+    panelRef.current?.scrollTo({ top: 0 })
+  }, [selectedId])
+
+  // The sheet only exists on narrow screens; on a laptop the handle is hidden, so drags never start.
+  function onPointerDown(event: ReactPointerEvent<HTMLElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return
+    const target = event.target as HTMLElement
+    const fromHandle = Boolean(target.closest(".sheet-handle, .detail-toolbar"))
+    if (!fromHandle && stage === "full") return
+    if (!panelRef.current?.querySelector(".sheet-handle")?.getClientRects().length) return
+    dragRef.current = { pointerId: event.pointerId, startY: event.clientY, dy: 0, active: false }
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLElement>) {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    drag.dy = event.clientY - drag.startY
+    if (!drag.active && Math.abs(drag.dy) > DRAG_START) {
+      drag.active = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    if (drag.active) setDragY(drag.dy)
+  }
+
+  function onPointerUp(event: ReactPointerEvent<HTMLElement>) {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    dragRef.current = null
+    setDragY(null)
+    if (!drag.active) return
+    justDragged.current = true
+    window.setTimeout(() => {
+      justDragged.current = false
+    }, 0)
+    if (stage === "peek") {
+      if (drag.dy < -SNAP) setStage("full")
+      else if (drag.dy > SNAP) select(null)
+    } else if (drag.dy > SNAP) {
+      setStage("peek")
+      panelRef.current?.scrollTo({ top: 0 })
+    }
+  }
+
+  function onClickCapture(event: ReactMouseEvent<HTMLElement>) {
+    // A drag that ends over a link or chip should not also activate it.
+    if (!justDragged.current) return
+    justDragged.current = false
+    event.preventDefault()
+    event.stopPropagation()
+  }
 
   if (!selected) {
     return (
@@ -37,8 +110,34 @@ export function DetailPanel() {
   const saved = bookmarks.has(selected.id)
   const works = keyWorks[selected.id]
 
+  const base = stage === "full" ? "0px" : "var(--sheet-peek-offset)"
+  const dragStyle =
+    dragY === null ? undefined : { transform: `translateY(max(0px, calc(${base} + ${dragY}px)))`, transition: "none" }
+
   return (
-    <aside className="detail is-selected" aria-label="Philosopher">
+    <aside
+      ref={panelRef}
+      className={`detail is-selected is-${stage}`}
+      aria-label="Philosopher"
+      style={dragStyle}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onClickCapture={onClickCapture}
+    >
+      <button
+        type="button"
+        className="sheet-handle"
+        aria-label={stage === "full" ? "Show less of the profile" : "Show the full profile"}
+        aria-expanded={stage === "full"}
+        onClick={() => {
+          setStage(stage === "full" ? "peek" : "full")
+          panelRef.current?.scrollTo({ top: 0 })
+        }}
+      >
+        <span aria-hidden="true" />
+      </button>
       <div className="detail-toolbar">
         <button type="button" className="icon-button" aria-label="Close details" onClick={() => select(null)}>
           <IconClose />
@@ -53,11 +152,15 @@ export function DetailPanel() {
           <IconBookmark filled={saved} />
         </button>
       </div>
-      <h2>{selected.name}</h2>
-      <p className="dates">{selected.dates}</p>
-      {selected.dateNote ? <p className="date-note">{selected.dateNote}</p> : null}
-      <div className="detail-portrait" style={{ background: school.wash }}>
-        <Portrait id={selected.id} name={selected.name} alt={selected.name} wash={school.wash} ink={school.ink} />
+      <div className="detail-head">
+        <div className="detail-title">
+          <h2>{selected.name}</h2>
+          <p className="dates">{selected.dates}</p>
+          {selected.dateNote ? <p className="date-note">{selected.dateNote}</p> : null}
+        </div>
+        <div className="detail-portrait" style={{ background: school.wash }}>
+          <Portrait id={selected.id} name={selected.name} alt={selected.name} wash={school.wash} ink={school.ink} />
+        </div>
       </div>
       {credit ? (
         <p className="credit">
