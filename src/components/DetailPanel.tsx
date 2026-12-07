@@ -111,9 +111,13 @@ export function DetailPanel() {
       ) : null}
       <FurtherReading id={selected.id} />
       <EpisodeLinks id={selected.id} name={selected.name} />
-      <h3>Influenced by</h3>
+      <h3>
+        Influenced by <span className="heading-count">({sources.length})</span>
+      </h3>
       <InfluenceList people={sources} empty="No one else in this atlas is recorded as a direct source." onPick={(id) => select(id, { reveal: true })} />
-      <h3>Influenced</h3>
+      <h3>
+        Influenced <span className="heading-count">({onward.length})</span>
+      </h3>
       <InfluenceList people={onward} empty="No one else in this atlas is linked onward from here." onPick={(id) => select(id, { reveal: true })} />
     </aside>
   )
