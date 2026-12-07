@@ -26,11 +26,23 @@ export const schools: School[] = [
     y: 210,
   },
   {
+    id: "renaissance",
+    name: "Renaissance",
+    period: "c. 1400 – 1600",
+    blurb:
+      "Humanists who went back to classical and Christian sources and turned philosophy toward politics, the self, and doubt, between the medieval schools and Descartes.",
+    wash: "#f2e1e4",
+    ring: "#a0646f",
+    ink: "#6d3a44",
+    x: 690,
+    y: 375,
+  },
+  {
     id: "rationalism",
     name: "Rationalism",
     period: "17th century",
     blurb:
-      "Seventeenth-century philosophers who looked to reason, rather than to experience alone, for the structure of reality and of knowledge.",
+      "Seventeenth-century philosophers who looked to reason, rather than to experience alone, for the structure of reality and of knowledge, with Pascal as an inside critic of its limits.",
     wash: "#d7e6f8",
     ring: "#5d87c0",
     ink: "#2e5688",
@@ -42,7 +54,7 @@ export const schools: School[] = [
     name: "Empiricism",
     period: "17th – 19th century",
     blurb:
-      "A line of thought that builds knowledge from experience, running from Bacon's experimental program through Hume and on to Mill.",
+      "A line of thought that builds knowledge from experience, running from Bacon's experimental program and Hobbes's materialism through Hume and on to Bentham and Mill.",
     wash: "#d5eee4",
     ring: "#3e9a78",
     ink: "#1f6d54",
@@ -54,7 +66,7 @@ export const schools: School[] = [
     name: "Enlightenment",
     period: "18th century",
     blurb:
-      "Eighteenth-century arguments for reason, toleration, and self-rule, with Kant at the center of the cluster.",
+      "Eighteenth-century arguments for reason, toleration, and self-rule, with Kant at the center of the cluster and Burke's conservative reply to the Revolution.",
     wash: "#e3f0c8",
     ring: "#6f9a32",
     ink: "#4a6e1c",
@@ -70,15 +82,51 @@ export const schools: School[] = [
     wash: "#f8dbe6",
     ring: "#d16b8c",
     ink: "#9a3d5c",
-    x: 1100,
+    x: 1080,
     y: 530,
+  },
+  {
+    id: "existentialism",
+    name: "Existentialism",
+    period: "19th – 20th century",
+    blurb:
+      "Philosophy that starts from the existing individual, who must make a life without a given essence or a guaranteed meaning, from Kierkegaard to Sartre, Beauvoir, and Camus.",
+    wash: "#ecdcec",
+    ring: "#9a4f93",
+    ink: "#6a2d64",
+    x: 1430,
+    y: 600,
+  },
+  {
+    id: "structuralism",
+    name: "Structuralism & Post-structuralism",
+    period: "20th century",
+    blurb:
+      "Thinkers who treated language, myth, and culture as systems of differences, and those who then unsettled those systems: Saussure and Lévi-Strauss to Foucault, Derrida, and Deleuze.",
+    wash: "#dcebf2",
+    ring: "#4b8db0",
+    ink: "#245a75",
+    x: 1080,
+    y: 1180,
+  },
+  {
+    id: "critical",
+    name: "Critical Theory",
+    period: "20th – 21st century",
+    blurb:
+      "The Frankfurt School's critique of capitalist society and culture, from Horkheimer, Adorno, and Marcuse to Habermas, with the wider Western Marxist and radical tradition of Gramsci, Debord, Freire, Bookchin, and Fisher.",
+    wash: "#f3dfd3",
+    ring: "#b0623a",
+    ink: "#7a3a1c",
+    x: 300,
+    y: 1180,
   },
   {
     id: "analytic",
     name: "Analytic",
     period: "20th century – present",
     blurb:
-      "A tradition shaped by modern logic, which treats philosophical problems through the analysis of language, science, and argument.",
+      "A tradition shaped by modern logic, which treats philosophical problems through the analysis of language, science, mind, and argument, together with the Anglo-American political philosophy of liberty and justice.",
     wash: "#e4dff6",
     ring: "#8b7ec4",
     ink: "#564b8e",
@@ -90,7 +138,7 @@ export const schools: School[] = [
     name: "Pragmatism",
     period: "19th century – present",
     blurb:
-      "An American tradition that ties the meaning of an idea to its consequences for inquiry and for a shared life.",
+      "An American tradition that ties the meaning of an idea to its consequences for inquiry and for a shared life, with Emerson and Thoreau's Transcendentalism as its forerunner.",
     wash: "#fde7cf",
     ring: "#e09a45",
     ink: "#9a5e16",
@@ -112,9 +160,9 @@ export const schools: School[] = [
   {
     id: "buddhist",
     name: "Buddhist",
-    period: "c. 5th century BCE – 13th century",
+    period: "c. 5th century BCE – 20th century",
     blurb:
-      "Teachings that begin with the Buddha's path out of suffering and run through Madhyamaka and Yogacara in India to Chan in China and Zen in Japan.",
+      "Teachings that begin with the Buddha's path out of suffering and run through Madhyamaka and Yogacara in India to Chan in China and Zen in Japan, and on to the Kyoto School and Zen's reception in the West.",
     wash: "#d3ecef",
     ring: "#2f8f9d",
     ink: "#1b5e68",

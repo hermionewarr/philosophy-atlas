@@ -1,3 +1,4 @@
+import { episodeAlternatives, episodeLinks, episodes } from "./episodes.ts"
 import { ERAS } from "./eras.ts"
 import { philosophers } from "./philosophers.ts"
 import { readingPaths } from "./reading.ts"
@@ -58,6 +59,15 @@ export function assertAtlas() {
   }
   for (const id of Object.keys(readingPaths)) {
     if (!ids.has(id)) throw new Error(`Reading path for missing ${id}`)
+  for (const [id, coverage] of Object.entries(episodeLinks)) {
+    if (!ids.has(id)) throw new Error(`Episode links for missing ${id}`)
+    if (episodeAlternatives[id]) throw new Error(`${id} has both episodes and an alternative`)
+    for (const number of [...coverage.main, ...coverage.also]) {
+      if (!episodes[number]) throw new Error(`${id} cites missing episode ${number}`)
+    }
+  }
+  for (const id of Object.keys(episodeAlternatives)) {
+    if (!ids.has(id)) throw new Error(`Episode alternative for missing ${id}`)
   }
   for (const school of schools) {
     const members = philosophers.filter((person) => person.schoolId === school.id)
