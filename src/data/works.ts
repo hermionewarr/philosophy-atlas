@@ -312,6 +312,20 @@ export const keyWorks: Record<string, KeyWorks> = {
       { title: "The Question Concerning Technology", date: "1954" },
     ],
   },
+  lacan: {
+    note: "He taught mainly through a seminar held from 1953 until 1980. Most seminars were published after the fact, edited by Jacques-Alain Miller.",
+    works: [
+      {
+        title: "The Mirror Stage as Formative of the Function of the I",
+        date: "1949",
+        note: "First presented in 1936",
+      },
+      { title: "The Function and Field of Speech and Language in Psychoanalysis", date: "1953", note: "The \"Rome Discourse\"" },
+      { title: "The Ethics of Psychoanalysis (Seminar VII)", date: "1959–60", note: "Published 1986" },
+      { title: "The Four Fundamental Concepts of Psychoanalysis (Seminar XI)", date: "1964", note: "Published 1973" },
+      { title: "Écrits", date: "1966" },
+    ],
+  },
   sartre: {
     works: [
       { title: "Nausea", date: "1938" },
@@ -338,6 +352,25 @@ export const keyWorks: Record<string, KeyWorks> = {
       { title: "The Archaeology of Knowledge", date: "1969" },
       { title: "Discipline and Punish", date: "1975" },
       { title: "The History of Sexuality, Volume 1", date: "1976" },
+    ],
+  },
+  sontag: {
+    works: [
+      { title: "Against Interpretation and Other Essays", date: "1966", note: "Includes \"Notes on 'Camp'\" (1964)" },
+      { title: "Styles of Radical Will", date: "1969" },
+      { title: "On Photography", date: "1977" },
+      { title: "Illness as Metaphor", date: "1978" },
+      { title: "AIDS and Its Metaphors", date: "1989" },
+      { title: "Regarding the Pain of Others", date: "2003" },
+    ],
+  },
+  zizek: {
+    works: [
+      { title: "The Sublime Object of Ideology", date: "1989" },
+      { title: "Looking Awry", date: "1991" },
+      { title: "The Ticklish Subject", date: "1999" },
+      { title: "The Parallax View", date: "2006" },
+      { title: "Less Than Nothing", date: "2012" },
     ],
   },
   frege: {
@@ -396,6 +429,15 @@ export const keyWorks: Record<string, KeyWorks> = {
       { title: "A Theory of Justice", date: "1971" },
       { title: "Political Liberalism", date: "1993" },
       { title: "The Law of Peoples", date: "1999" },
+    ],
+  },
+  nagel: {
+    works: [
+      { title: "The Possibility of Altruism", date: "1970" },
+      { title: "What Is It Like to Be a Bat?", date: "1974" },
+      { title: "Mortal Questions", date: "1979", note: "Collected essays, including \"Moral Luck\"" },
+      { title: "The View from Nowhere", date: "1986" },
+      { title: "Mind and Cosmos", date: "2012" },
     ],
   },
   kripke: {

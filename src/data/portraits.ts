@@ -363,5 +363,19 @@ export const portraits: Record<string, PortraitCredit> = {
     "source": "https://commons.wikimedia.org/wiki/File%3AZhuangzi.png",
     "license": "Public domain",
     "artist": "Unknown author Unknown author"
+  },
+  "lacan": {
+    "file": "lacan.png",
+    "title": "Lacan interne c. 1928.png",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALacan_interne_c._1928.png",
+    "license": "Public domain",
+    "artist": "Unknown author Unknown author"
+  },
+  "sontag": {
+    "file": "sontag.jpg",
+    "title": "Susan Sontag (1966 author photo - Against Interpretation).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASusan_Sontag_(1966_author_photo_-_Against_Interpretation).jpg",
+    "license": "Public domain",
+    "artist": "Photo by Peter Hujar First published by Farrar, Straus and Giroux ."
   }
 }
