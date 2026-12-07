@@ -1078,17 +1078,6 @@ export const keyWorks: Record<string, KeyWorks> = {
       { title: "Treasury of the True Dharma Eye (Shōbōgenzō)", date: "1231–53" },
     ],
   },
-  nishida: {
-    works: [
-      { title: "An Inquiry into the Good", date: "1911" },
-      { title: "Place", date: "1926", note: "Essay" },
-      {
-        title: "The Logic of the Place of Nothingness and the Religious Worldview",
-        date: "1945",
-        note: "His last essay",
-      },
-    ],
-  },
   nishitani: {
     works: [
       { title: "The Self-Overcoming of Nihilism", date: "1949" },

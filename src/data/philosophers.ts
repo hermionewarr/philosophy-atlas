@@ -2559,25 +2559,6 @@ export const philosophers: Philosopher[] = [
     influencedBy: ["huineng"],
   },
   {
-    id: "nishida",
-    name: "Kitarō Nishida",
-    label: "Nishida",
-    birth: 1870,
-    death: 1945,
-    dates: "1870–1945",
-    schoolId: "buddhist",
-    themes: ["metaphysics", "epistemology"],
-    rank: 6,
-    summary:
-      "The founder of the Kyoto School. Drawing on Zen practice and Western philosophy, he started from \"pure experience\" before the split between subject and object, and later developed a logic of place grounded in absolute nothingness.",
-    keyIdeas: [
-      "Pure experience",
-      "The logic of place (basho)",
-      "Absolute nothingness",
-    ],
-    influencedBy: ["james", "hegel"],
-  },
-  {
     id: "nishitani",
     name: "Keiji Nishitani",
     label: "Nishitani",
@@ -2586,15 +2567,15 @@ export const philosophers: Philosopher[] = [
     dates: "1900–1990",
     schoolId: "buddhist",
     themes: ["metaphysics", "ethics"],
-    rank: 7,
+    rank: 6,
     summary:
-      "A student of Nishida and of Heidegger, and a leading Kyoto School philosopher. He argued that European nihilism can be overcome only by passing through it, to the Buddhist standpoint of emptiness (śūnyatā), where self and things are seen as they are.",
+      "A leading philosopher of Japan's Kyoto School, who studied with its founder Kitarō Nishida and with Heidegger. He argued that European nihilism can be overcome only by passing through it, to the Buddhist standpoint of emptiness (śūnyatā), where self and things are seen as they are.",
     keyIdeas: [
       "The self-overcoming of nihilism",
       "Emptiness (śūnyatā) beyond nihility",
       "Religion as the real self-awareness of reality",
     ],
-    influencedBy: ["nishida", "heidegger", "nietzsche", "dogen"],
+    influencedBy: ["heidegger", "nietzsche", "dogen"],
   },
   {
     id: "watts",
@@ -2605,7 +2586,7 @@ export const philosophers: Philosopher[] = [
     dates: "1915–1973",
     schoolId: "buddhist",
     themes: ["metaphysics", "ethics"],
-    rank: 8,
+    rank: 7,
     summary:
       "A British-born writer and speaker who interpreted Zen and Daoism for Western audiences. He argued that the sense of being a separate ego inside a bag of skin is a social fiction, and that we are expressions of the whole universe.",
     keyIdeas: [

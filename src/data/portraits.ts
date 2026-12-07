@@ -609,13 +609,6 @@ export const portraits: Record<string, PortraitCredit> = {
     "license": "Public domain",
     "artist": "Unknown author Unknown author"
   },
-  "nishida": {
-    "file": "nishida.png",
-    "title": "Portrait-of-Kitaro-Nishida.png",
-    "source": "https://commons.wikimedia.org/wiki/File%3APortrait-of-Kitaro-Nishida.png",
-    "license": "Public domain",
-    "artist": "Unknown author Unknown author"
-  },
   "watts": {
     "file": "watts.jpg",
     "title": "Alan Watts UVM 15 June 1958 Hon. D.D (cropped).jpg",

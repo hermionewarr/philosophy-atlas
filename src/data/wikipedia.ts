@@ -134,7 +134,6 @@ const articles: Record<string, string> = {
   vasubandhu: "Vasubandhu",
   huineng: "Huineng",
   dogen: "Dōgen",
-  nishida: "Kitarō Nishida",
   nishitani: "Keiji Nishitani",
   watts: "Alan Watts",
   confucius: "Confucius",
