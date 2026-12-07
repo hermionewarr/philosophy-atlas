@@ -2,6 +2,8 @@
 
 An interactive atlas of philosophers, schools, and influence.
 
+Inspired by the [Philosophize This!](https://www.philosophizethis.org) podcast.
+
 Published at https://hermionewarr.github.io/philosophy-atlas/
 
 ```bash
