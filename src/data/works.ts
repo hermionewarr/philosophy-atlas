@@ -51,7 +51,7 @@ export const keyWorks: Record<string, KeyWorks> = {
     ],
   },
   diogenes: {
-    note: "Ancient lists credit him with dialogues and tragedies, but nothing survives and some doubted he wrote at all. He is known through anecdotes collected by Diogenes Laertius.",
+    note: "Ancient lists credit him with dialogues and tragedies, but nothing survives and some doubted he wrote at all. He is known almost entirely through anecdotes collected about five centuries later by Diogenes Laërtius in Lives of Eminent Philosophers (book 6).",
     works: [],
   },
   aristotle: {
