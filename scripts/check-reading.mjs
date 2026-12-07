@@ -53,6 +53,7 @@ async function checkLink(url) {
     return { ok: true, title: `${title} | ${author}${translator ? ` | trans. ${translator}` : ""}` }
   }
   const response = await get(url)
+  if (response?.status === 403) return { ok: false, blocked: true, title: "status 403" }
   if (!response?.ok) return { ok: false, title: `status ${response?.status ?? "timeout"}` }
   const html = await response.text()
   const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, " ").trim() ?? "?"
@@ -124,7 +125,8 @@ for (const [id, readingPath] of Object.entries(paths)) {
       if (!/^https?:\/\//.test(link.url)) problems.push(`${id}.${key}: bad URL ${link.url}`)
       const result = await checkLink(link.url)
       log.push(`${id}.${key}: [${link.label}] ${link.url} => ${result.title}`)
-      if (!result.ok) problems.push(`${id}.${key}: ${link.url} ${result.title}`)
+      if (result.blocked) warnings.push(`${id}.${key}: ${link.url} blocks scripts (403); check it in a browser`)
+      else if (!result.ok) problems.push(`${id}.${key}: ${link.url} ${result.title}`)
       await sleep(150)
     }
   }
@@ -138,7 +140,7 @@ if (!only) {
 const report = path.join(tmpdir(), `reading-check-${only ? path.basename(only, ".ts") : "all"}.txt`)
 await writeFile(report, log.join("\n") + "\n")
 console.log(`Checked ${Object.keys(paths).length} reading paths. Page titles for review: ${report}`)
-if (warnings.length > 0) console.log(`Year differences (often a later printing; review):\n${warnings.join("\n")}`)
+if (warnings.length > 0) console.log(`Warnings (year differences are often a later printing; review):\n${warnings.join("\n")}`)
 if (problems.length > 0) {
   console.log(problems.join("\n"))
   process.exitCode = 1
