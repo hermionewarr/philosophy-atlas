@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "react"
 import { philosopherById, philosophers, schoolById } from "../data/index.ts"
 import { WORLD } from "../data/index.ts"
 import type { Philosopher } from "../data/types.ts"
-import { layoutMap, positionOf, requiredTier, scaleForTier, tierForScale } from "../lib/layout.ts"
+import {
+  layoutMap,
+  positionOf,
+  requiredTier,
+  scaleForTier,
+  tierForScale,
+  type SchoolLayout,
+} from "../lib/layout.ts"
 import { connectedIds, inSpotlight } from "../lib/people.ts"
 import { useAtlas } from "../state/atlas-context.ts"
 import { Portrait } from "../components/Portrait.tsx"
@@ -70,8 +77,19 @@ function curve(
 }
 
 export function MapView() {
-  const { filtered, selectedId, select, spotlight, pendingReveal, pendingSchool, consumeReveal, consumeSchool } =
-    useAtlas()
+  const {
+    filtered,
+    selectedId,
+    select,
+    spotlight,
+    pendingReveal,
+    pendingSchool,
+    consumeReveal,
+    consumeSchool,
+    focusedSchool,
+    openSchool,
+  } = useAtlas()
+  const beforeFocus = useRef<View | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>({ x: 24, y: 16, scale: 0.42 })
   const viewRef = useRef(view)
@@ -225,21 +243,32 @@ export function MapView() {
     window.setTimeout(() => setAnimated(false), 280)
   }
 
-  function focusSchool(schoolId: Philosopher["schoolId"]) {
+  useEffect(() => {
+    const previous = beforeFocus.current
+    if (focusedSchool || !previous) return
+    beforeFocus.current = null
+    viewRef.current = previous
+    setAnimated(true)
+    setView(previous)
+    const timer = window.setTimeout(() => setAnimated(false), 560)
+    return () => window.clearTimeout(timer)
+  }, [focusedSchool])
+
+  function focusSchool(layout: SchoolLayout) {
     const stage = stageRef.current
     if (!stage) return
-    const school = schoolById[schoolId]
-    const nextTier = Math.min(2, tier + 1) as 0 | 1 | 2
-    const scale = Math.max(view.scale, scaleForTier(nextTier === tier ? 2 : nextTier))
+    beforeFocus.current = viewRef.current
+    const scale = Math.max(view.scale, scaleForTier(2))
     const next = {
       scale,
-      x: stage.clientWidth / 2 - school.x * scale,
-      y: stage.clientHeight / 2 - school.y * scale,
+      x: stage.clientWidth / 2 - layout.bounds.cx * scale,
+      y: stage.clientHeight / 2 - layout.bounds.cy * scale,
     }
     viewRef.current = next
     setAnimated(true)
     setView(next)
     window.setTimeout(() => setAnimated(false), 560)
+    openSchool(layout.school.id)
   }
 
   const status =
@@ -336,7 +365,8 @@ export function MapView() {
               className="school-label"
               data-interactive
               style={{ left: layout.bounds.cx, top: layout.bounds.cy - layout.bounds.ry + 18, color: layout.school.ink }}
-              onClick={() => focusSchool(layout.school.id)}
+              title={`Open ${layout.school.name} in order`}
+              onClick={() => focusSchool(layout)}
             >
               {layout.school.name}
               <small>{layout.school.period}</small>
@@ -356,7 +386,8 @@ export function MapView() {
                 className="more-badge"
                 data-interactive
                 style={{ left: layout.bounds.cx + layout.bounds.rx - 28, top: layout.bounds.cy - layout.bounds.ry + 36 }}
-                onClick={() => focusSchool(layout.school.id)}
+                aria-label={`Show all ${layout.school.name} philosophers`}
+                onClick={() => focusSchool(layout)}
               >
                 +{layout.hiddenCount}
               </button>

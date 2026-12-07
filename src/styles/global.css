@@ -426,6 +426,112 @@ p { margin: 0; }
   box-shadow: var(--shadow);
 }
 .map-tools .fit-button { width: auto; padding: 0 12px; border-radius: 999px; }
+.school-label:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.school-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: auto;
+  padding: 16px 22px 28px;
+  background:
+    radial-gradient(900px 420px at 50% -10%, var(--wash), transparent 70%),
+    #faf7f2;
+  border-top: 1px solid var(--line);
+  animation: focus-in 0.42s ease 0.12s both;
+}
+@keyframes focus-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.focus-head { max-width: 760px; }
+.focus-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 999px;
+  padding: 6px 8px 6px 12px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.focus-back:hover { background: #f6f2ea; }
+.focus-back kbd {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+.focus-head h2 { font-size: 30px; margin-top: 2px; }
+.focus-blurb { color: #3e3934; margin-top: 4px; max-width: 64ch; }
+.focus-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.focus-range-line { flex: 1; height: 2px; border-radius: 99px; opacity: 0.6; }
+.focus-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 18px 10px;
+  counter-reset: focus;
+}
+.focus-list li { counter-increment: focus; }
+.focus-card {
+  position: relative;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.3s ease;
+}
+.focus-card::before {
+  content: counter(focus);
+  position: absolute;
+  top: 0;
+  left: calc(50% - 46px);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.focus-card .node-ring { transition: transform 0.15s ease; }
+.focus-card:hover .node-ring { transform: translateY(-2px); }
+.focus-card.is-selected .node-ring { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ring) 35%, white), 0 10px 20px rgba(50, 36, 20, 0.14); }
+.focus-card.is-quiet { opacity: 0.28; }
+.focus-card img, .focus-card .monogram { width: 100%; height: 100%; object-fit: cover; display: block; }
+.focus-tradition { font-size: 10.5px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+.focus-life {
+  position: relative;
+  width: 84px;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: var(--wash);
+}
+.focus-life span { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+
 .empty-map, .empty-copy {
   position: absolute;
   inset: 0;
@@ -440,6 +546,17 @@ p { margin: 0; }
 .time-axis span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
 .time-row { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; margin-bottom: 8px; }
 .time-row h2 { font-family: var(--sans); font-size: 13px; font-weight: 700; margin-top: 8px; }
+.time-school {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+.time-school:hover { text-decoration-color: currentColor; }
 .time-track { position: relative; }
 .time-rail { position: absolute; left: 0; right: 0; top: 14px; height: 8px; border-radius: 99px; opacity: 0.7; }
 .time-person {
@@ -544,8 +661,11 @@ p { margin: 0; }
     box-shadow: 0 -12px 40px rgba(40, 30, 20, 0.16);
   }
   .map-tools p { display: none; }
+  .school-focus { padding: 14px; }
+  .focus-back kbd { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .world.is-animated, .node { transition: none; }
+  .school-focus { animation: none; }
 }
