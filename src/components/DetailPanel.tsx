@@ -1,6 +1,7 @@
 import { influencedByOf, influencedOf, keyWorks, portraits, primaryEra, schoolById, wikipediaUrl } from "../data/index.ts"
 import { themeLabel } from "../lib/people.ts"
 import { useAtlas } from "../state/atlas-context.ts"
+import { ChallengeCards } from "./ChallengeCards.tsx"
 import { IconBookmark, IconClose } from "./Icons.tsx"
 import { Portrait } from "./Portrait.tsx"
 
@@ -111,6 +112,7 @@ export function DetailPanel() {
       <InfluenceList people={sources} empty="No one else in this atlas is recorded as a direct source." onPick={(id) => select(id, { reveal: true })} />
       <h3>Influenced</h3>
       <InfluenceList people={onward} empty="No one else in this atlas is linked onward from here." onPick={(id) => select(id, { reveal: true })} />
+      <ChallengeCards key={selected.id} philosopher={selected} onPick={(id) => select(id, { reveal: true })} />
     </aside>
   )
 }
