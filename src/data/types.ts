@@ -89,6 +89,8 @@ export type ReadingStep = {
   /** Author or translator, publisher and year, e.g. "Julia Annas. Oxford, 2003". */
   by?: string
   why: string
+  /** ISBN of the recommended edition; scripts/check-reading.mjs checks it against Open Library. */
+  isbn?: string
   links?: ReadingLink[]
 }
 
@@ -96,10 +98,10 @@ export type ReadingStep = {
 export type ReadingPath = {
   /** A free, reputable overview to read straight after the episode. */
   overview: ReadingStep
-  /** An accessible introductory book. */
-  introduction: ReadingStep
-  /** A guide or companion for reading the primary text. */
-  companion: ReadingStep
+  /** An accessible introductory book. Left out when no suitable one exists. */
+  introduction?: ReadingStep
+  /** A guide or companion for reading the primary text. Left out when no suitable one exists. */
+  companion?: ReadingStep
   /** Where to start in the philosopher's own work (or the ancient sources, if none survives). */
   primary: ReadingStep
 }
