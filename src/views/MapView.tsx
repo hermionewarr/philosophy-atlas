@@ -3,10 +3,13 @@ import { philosopherById, philosophers, schoolById } from "../data/index.ts"
 import { WORLD } from "../data/index.ts"
 import type { Philosopher } from "../data/types.ts"
 import {
+  anchorFor,
   layoutMap,
+  mapExtent,
   positionOf,
   requiredTier,
   scaleForTier,
+  spreadRatio,
   tierForScale,
   type SchoolLayout,
 } from "../lib/layout.ts"
@@ -100,6 +103,11 @@ export function MapView() {
 
   const tier = tierForScale(view.scale)
   const layouts = layoutMap(filtered, tier)
+  const extent = mapExtent(layouts)
+  const world = {
+    width: Math.max(WORLD.width, Math.ceil(extent.x + 120)),
+    height: Math.max(WORLD.height, Math.ceil(extent.y + 120)),
+  }
   const links = connectedIds(selectedId)
   const positions = new Map<string, { x: number; y: number }>()
   for (const layout of layouts) {
@@ -149,7 +157,8 @@ export function MapView() {
       const worldX = (px - current.x) / current.scale
       const worldY = (py - current.y) / current.scale
       const scale = Math.min(1.7, Math.max(0.32, current.scale * Math.exp(-event.deltaY * 0.0011)))
-      const next = { scale, x: px - worldX * scale, y: py - worldY * scale }
+      const ratio = spreadRatio(tierForScale(current.scale), tierForScale(scale))
+      const next = { scale, x: px - worldX * ratio.x * scale, y: py - worldY * ratio.y * scale }
       viewRef.current = next
       setView(next)
     }
@@ -201,12 +210,12 @@ export function MapView() {
     }
 
     const focus = (schoolId: Philosopher["schoolId"], scale = scaleForTier(1)) => {
-      const school = schoolById[schoolId]
+      const anchor = anchorFor(schoolById[schoolId], tierForScale(scale))
       setAnimated(true)
       apply({
         scale,
-        x: stage.clientWidth / 2 - school.x * scale,
-        y: stage.clientHeight / 2 - school.y * scale,
+        x: stage.clientWidth / 2 - anchor.x * scale,
+        y: stage.clientHeight / 2 - anchor.y * scale,
       })
       window.setTimeout(() => setAnimated(false), 560)
     }
@@ -236,7 +245,8 @@ export function MapView() {
     const worldX = (px - current.x) / current.scale
     const worldY = (py - current.y) / current.scale
     const scale = Math.min(1.7, Math.max(0.32, current.scale * factor))
-    const next = { scale, x: px - worldX * scale, y: py - worldY * scale }
+    const ratio = spreadRatio(tierForScale(current.scale), tierForScale(scale))
+    const next = { scale, x: px - worldX * ratio.x * scale, y: py - worldY * ratio.y * scale }
     viewRef.current = next
     setAnimated(true)
     setView(next)
@@ -259,10 +269,12 @@ export function MapView() {
     if (!stage) return
     beforeFocus.current = viewRef.current
     const scale = Math.max(view.scale, scaleForTier(2))
+    const target =
+      layoutMap(filtered, tierForScale(scale)).find((item) => item.school.id === layout.school.id) ?? layout
     const next = {
       scale,
-      x: stage.clientWidth / 2 - layout.bounds.cx * scale,
-      y: stage.clientHeight / 2 - layout.bounds.cy * scale,
+      x: stage.clientWidth / 2 - target.bounds.cx * scale,
+      y: stage.clientHeight / 2 - target.bounds.cy * scale,
     }
     viewRef.current = next
     setAnimated(true)
@@ -308,12 +320,12 @@ export function MapView() {
       <div
         className={animated ? "world is-animated" : "world"}
         style={{
-          width: WORLD.width,
-          height: WORLD.height,
+          width: world.width,
+          height: world.height,
           transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
         }}
       >
-        <svg className="map-svg" width={WORLD.width} height={WORLD.height}>
+        <svg className="map-svg" width={world.width} height={world.height}>
           <defs>
             <filter id="soften" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="14" />
