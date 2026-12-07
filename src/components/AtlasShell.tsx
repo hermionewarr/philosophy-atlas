@@ -5,6 +5,8 @@ import { DetailPanel } from "./DetailPanel.tsx"
 import { EraBar } from "./EraBar.tsx"
 import { FilterSidebar } from "./FilterSidebar.tsx"
 import { Header } from "./Header.tsx"
+import { SchoolFocus } from "./SchoolFocus.tsx"
+import { useAtlas } from "../state/atlas-context.ts"
 
 const copy: Record<string, { title: string; text: string }> = {
   "/": {
@@ -26,6 +28,8 @@ export function AtlasShell() {
   const explore = location.pathname === "/" || location.pathname === "/timeline" || location.pathname === "/list"
   const [filtersOpen, setFiltersOpen] = useState(false)
   const intro = copy[location.pathname]
+  const { focusedSchool } = useAtlas()
+  const focusable = location.pathname === "/" || location.pathname === "/timeline"
 
   return (
     <div className="app">
@@ -44,6 +48,13 @@ export function AtlasShell() {
           <FilterSidebar open={filtersOpen} onClose={() => setFiltersOpen(false)} />
           <div className="stage">
             <Outlet />
+            {focusable && focusedSchool ? (
+              <SchoolFocus
+                key={focusedSchool}
+                schoolId={focusedSchool}
+                backLabel={location.pathname === "/timeline" ? "Back to timeline" : "Back to map"}
+              />
+            ) : null}
           </div>
           <DetailPanel />
           <EraBar />

@@ -47,7 +47,6 @@ export function searchPeople(query: string) {
         person.label,
         person.dates,
         school.name,
-        person.tradition ?? "",
         person.summary,
         ...person.keyIdeas,
         ...person.themes,

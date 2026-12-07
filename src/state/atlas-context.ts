@@ -15,6 +15,7 @@ export type AtlasState = {
   bookmarks: Set<string>
   pendingReveal: string | null
   pendingSchool: SchoolId | null
+  focusedSchool: SchoolId | null
   filtered: Philosopher[]
   toggleSchool: (id: SchoolId) => void
   toggleEra: (id: EraId) => void
@@ -24,6 +25,8 @@ export type AtlasState = {
   toggleBookmark: (id: string) => void
   togglePlay: () => void
   showSchool: (id: SchoolId) => void
+  openSchool: (id: SchoolId) => void
+  closeSchool: () => void
   consumeReveal: () => void
   consumeSchool: () => void
 }

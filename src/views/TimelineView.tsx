@@ -8,7 +8,7 @@ const START = -650
 const END = 2026
 
 export function TimelineView() {
-  const { filtered, selectedId, select, spotlight } = useAtlas()
+  const { filtered, selectedId, select, spotlight, openSchool } = useAtlas()
   const trackRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(1100)
 
@@ -62,7 +62,17 @@ export function TimelineView() {
           </div>
           {rows.map((row) => (
             <section key={row.school.id} className="time-row" style={{ minHeight: 36 + row.laneCount * 22 }}>
-              <h2 style={{ color: row.school.ink }}>{row.school.name}</h2>
+              <h2>
+                <button
+                  type="button"
+                  className="time-school"
+                  style={{ color: row.school.ink }}
+                  title={`Open ${row.school.name} in order`}
+                  onClick={() => openSchool(row.school.id)}
+                >
+                  {row.school.name}
+                </button>
+              </h2>
               <div className="time-track" style={{ width }}>
                 <span className="time-rail" style={{ background: row.school.wash }} />
                 {row.placed.map(({ person, x, lane }) => (
