@@ -20,50 +20,19 @@ function byBirth(a: Philosopher, b: Philosopher) {
   return a.birth - b.birth || a.name.localeCompare(b.name)
 }
 
-export function pickVisible(school: School, members: Philosopher[], tier: ZoomTier) {
+export function pickVisible(members: Philosopher[], tier: ZoomTier) {
   if (tier === 2 || members.length <= 3) return [...members].sort(byBirth)
-  if (school.traditions) {
-    if (tier === 0) {
-      const overview = members.filter((person) => person.overview).sort(byBirth)
-      if (overview.length > 0) return overview
-      return [...members].sort((a, b) => a.rank - b.rank).slice(0, 3).sort(byBirth)
-    }
-    const picked: Philosopher[] = []
-    for (const tradition of school.traditions) {
-      const group = members
-        .filter((person) => person.tradition === tradition.id)
-        .sort((a, b) => (a.traditionRank ?? 99) - (b.traditionRank ?? 99))
-        .slice(0, 3)
-      picked.push(...group)
-    }
-    return picked
-  }
   const limit = tier === 0 ? 3 : 6
   return [...members].sort((a, b) => a.rank - b.rank).slice(0, limit).sort(byBirth)
 }
 
 export type NodePlacement = { id: string; x: number; y: number }
-export type TraditionLabel = { id: string; name: string; x: number; y: number }
 
 export type SchoolLayout = {
   school: School
   nodes: NodePlacement[]
-  labels: TraditionLabel[]
   hiddenCount: number
   bounds: { cx: number; cy: number; rx: number; ry: number }
-}
-
-function placeRow(people: Philosopher[], centerX: number, y: number): NodePlacement[] {
-  const width = Math.max(0, people.length - 1) * COLUMN
-  return people.map((person, index) => ({
-    id: person.id,
-    x: centerX - width / 2 + index * COLUMN,
-    y,
-  }))
-}
-
-function flowSequence(people: Philosopher[]) {
-  return [...people].sort(byBirth)
 }
 
 function chronoColumns(people: Philosopher[], maxRows: number) {
@@ -101,40 +70,13 @@ function placeFlow(people: Philosopher[], centerX: number, centerY: number): Nod
 }
 
 export function layoutSchool(school: School, members: Philosopher[], tier: ZoomTier): SchoolLayout {
-  const visible = pickVisible(school, members, tier)
-  const labels: TraditionLabel[] = []
-  let nodes: NodePlacement[] = []
-
-  if (school.traditions && tier > 0) {
-    const rows: Philosopher[][] = []
-    for (const tradition of school.traditions) {
-      const row = flowSequence(visible.filter((person) => person.tradition === tradition.id))
-      if (row.length > 0) rows.push(row)
-    }
-    const totalHeight = Math.max(0, rows.length - 1) * ROW
-    rows.forEach((row, index) => {
-      const y = school.y - totalHeight / 2 + index * ROW
-      const placed = placeRow(row, school.x + 36, y)
-      nodes.push(...placed)
-      const tradition = school.traditions?.find((item) => item.id === row[0].tradition)
-      if (tradition && placed.length > 0) {
-        labels.push({
-          id: tradition.id,
-          name: tradition.name,
-          x: Math.min(...placed.map((node) => node.x)) - 86,
-          y,
-        })
-      }
-    })
-  } else {
-    nodes = placeFlow(visible, school.x, school.y)
-  }
+  const visible = pickVisible(members, tier)
+  const nodes = placeFlow(visible, school.x, school.y)
 
   if (nodes.length === 0) {
     return {
       school,
       nodes,
-      labels,
       hiddenCount: members.length,
       bounds: { cx: school.x, cy: school.y, rx: 150, ry: 78 },
     }
@@ -142,17 +84,14 @@ export function layoutSchool(school: School, members: Philosopher[], tier: ZoomT
 
   const xs = nodes.map((node) => node.x)
   const ys = nodes.map((node) => node.y)
-  let minX = Math.min(...xs) - 78
+  const minX = Math.min(...xs) - 78
   const maxX = Math.max(...xs) + 78
-  let minY = Math.min(...ys) - 70
+  const minY = Math.min(...ys) - 70
   const maxY = Math.max(...ys) + 78
-  if (labels.length > 0) minX -= 78
-  if (labels.length > 0) minY -= 8
 
   return {
     school,
     nodes,
-    labels,
     hiddenCount: Math.max(0, members.length - visible.length),
     bounds: {
       cx: (minX + maxX) / 2,
@@ -167,10 +106,6 @@ function shiftLayout(layout: SchoolLayout, dx: number, dy: number) {
   for (const node of layout.nodes) {
     node.x += dx
     node.y += dy
-  }
-  for (const label of layout.labels) {
-    label.x += dx
-    label.y += dy
   }
   layout.bounds.cx += dx
   layout.bounds.cy += dy
@@ -239,7 +174,7 @@ export function requiredTier(person: Philosopher, people: Philosopher[]): ZoomTi
   const members = people.filter((item) => item.schoolId === school.id)
   const tiers: ZoomTier[] = [0, 1, 2]
   for (const tier of tiers) {
-    if (pickVisible(school, members, tier).some((item) => item.id === person.id)) return tier
+    if (pickVisible(members, tier).some((item) => item.id === person.id)) return tier
   }
   return 2
 }

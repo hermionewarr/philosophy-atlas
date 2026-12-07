@@ -98,7 +98,6 @@ export function Header() {
                       <span>{person.name}</span>
                       <small>
                         {schoolById[person.schoolId].name}
-                        {person.tradition ? ` · ${person.tradition}` : ""}
                       </small>
                     </button>
                   </li>

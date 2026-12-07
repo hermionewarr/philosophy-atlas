@@ -69,11 +69,6 @@ export function DetailPanel() {
         <span className="chip" style={{ background: school.wash, color: school.ink }}>
           {school.name}
         </span>
-        {selected.tradition ? (
-          <span className="chip" style={{ background: school.wash, color: school.ink }}>
-            {selected.tradition[0].toUpperCase() + selected.tradition.slice(1)}
-          </span>
-        ) : null}
         <span className="chip chip-quiet">{era.label}</span>
         {selected.themes.map((theme) => (
           <span key={theme} className="chip chip-quiet">

@@ -1075,10 +1075,7 @@ export const philosophers: Philosopher[] = [
     mapDates: "5th c. BCE",
     dateNote:
       "Traditional dates vary from the 6th to the 4th century BCE. The marker uses a commonly cited later estimate. Siddhartha Gautama is the personal name of the historical teacher.",
-    schoolId: "eastern",
-    tradition: "buddhist",
-    traditionRank: 1,
-    overview: true,
+    schoolId: "buddhist",
     themes: ["ethics", "metaphysics", "mind"],
     rank: 1,
     summary:
@@ -1097,11 +1094,9 @@ export const philosophers: Philosopher[] = [
     birth: 150,
     death: 250,
     dates: "c. 150–250 CE",
-    schoolId: "eastern",
-    tradition: "buddhist",
-    traditionRank: 2,
+    schoolId: "buddhist",
     themes: ["metaphysics", "epistemology"],
-    rank: 4,
+    rank: 2,
     summary:
       "A founder of the Madhyamaka tradition in Buddhist philosophy. He argued that things have no independent, intrinsic nature: they arise in dependence on other things, and emptiness is that lack of standalone being, not a hidden substance behind them.",
     keyIdeas: [
@@ -1120,11 +1115,9 @@ export const philosophers: Philosopher[] = [
     dates: "c. 4th–5th century CE",
     mapDates: "4th–5th c.",
     dateNote: "His dates are approximate. He belongs to the Yogacara tradition, which is not the same school as Nagarjuna's Madhyamaka.",
-    schoolId: "eastern",
-    tradition: "buddhist",
-    traditionRank: 3,
+    schoolId: "buddhist",
     themes: ["mind", "metaphysics", "epistemology"],
-    rank: 5,
+    rank: 3,
     summary:
       "A Buddhist philosopher who moved from a precise analysis of momentary experience to the view that the world we take as external is shaped by consciousness. He is a central figure of Yogacara, working in a tradition that knew Madhyamaka arguments without simply repeating them.",
     keyIdeas: [
@@ -1142,11 +1135,9 @@ export const philosophers: Philosopher[] = [
     death: 713,
     dates: "638–713",
     dateNote: "These dates follow the traditional biography in the Platform Sutra, a text shaped by later legend as well as memory.",
-    schoolId: "eastern",
-    tradition: "buddhist",
-    traditionRank: 4,
+    schoolId: "buddhist",
     themes: ["epistemology", "mind"],
-    rank: 8,
+    rank: 4,
     summary:
       "The sixth patriarch of Chan in the later Chinese telling of that lineage. The Platform Sutra presents awakening as a sudden seeing of one's own nature, rather than as a stockpile of gradual purifying devices.",
     keyIdeas: [
@@ -1163,11 +1154,9 @@ export const philosophers: Philosopher[] = [
     birth: 1200,
     death: 1253,
     dates: "1200–1253",
-    schoolId: "eastern",
-    tradition: "buddhist",
-    traditionRank: 5,
+    schoolId: "buddhist",
     themes: ["metaphysics", "ethics", "mind"],
-    rank: 6,
+    rank: 5,
     summary:
       "He studied Chan in China and founded the Soto school of Zen in Japan, in a lineage that traces itself through Huineng. He taught that seated meditation is not a technique aimed at a later enlightenment: practice itself is the realization of how things are.",
     keyIdeas: [
@@ -1184,12 +1173,9 @@ export const philosophers: Philosopher[] = [
     birth: -551,
     death: -479,
     dates: "551–479 BCE",
-    schoolId: "eastern",
-    tradition: "confucian",
-    traditionRank: 1,
-    overview: true,
+    schoolId: "confucian",
     themes: ["ethics", "politics"],
-    rank: 2,
+    rank: 1,
     summary:
       "A teacher in a time of political disorder who located a good society in cultivated character, ritual, and relationships lived with reciprocity. He did not offer a system of metaphysics. He offered a discipline of becoming someone others can rely on.",
     keyIdeas: [
@@ -1206,11 +1192,9 @@ export const philosophers: Philosopher[] = [
     birth: -372,
     death: -289,
     dates: "c. 372–289 BCE",
-    schoolId: "eastern",
-    tradition: "confucian",
-    traditionRank: 2,
+    schoolId: "confucian",
     themes: ["ethics", "politics"],
-    rank: 7,
+    rank: 2,
     summary:
       "He argued that human nature contains the sprouts of compassion, shame, courtesy, and a sense of right and wrong, and that government should let those sprouts grow. A ruler who betrays the people loses the right to rule.",
     keyIdeas: [
@@ -1227,11 +1211,9 @@ export const philosophers: Philosopher[] = [
     birth: -310,
     death: -235,
     dates: "c. 310–235 BCE",
-    schoolId: "eastern",
-    tradition: "confucian",
-    traditionRank: 3,
+    schoolId: "confucian",
     themes: ["ethics", "politics"],
-    rank: 9,
+    rank: 3,
     summary:
       "He rejected Mencius's optimism about raw human nature. People are born with unruly desires, he argued, and they become good through ritual, teaching, and deliberate effort. The conclusion is a case for culture, not for cruelty.",
     keyIdeas: [
@@ -1248,11 +1230,9 @@ export const philosophers: Philosopher[] = [
     birth: 1130,
     death: 1200,
     dates: "1130–1200",
-    schoolId: "eastern",
-    tradition: "confucian",
-    traditionRank: 4,
+    schoolId: "confucian",
     themes: ["metaphysics", "ethics", "epistemology"],
-    rank: 10,
+    rank: 4,
     summary:
       "The great systematizer of later Confucianism. He described a pattern, li, that gives things their nature, and a vital stuff, qi, in which that pattern is always embedded. He took Mencius as the right reading of Confucius and treated Xunzi's darker view of nature as a position a scholar still had to answer.",
     keyIdeas: [
@@ -1269,11 +1249,9 @@ export const philosophers: Philosopher[] = [
     birth: 1472,
     death: 1529,
     dates: "1472–1529",
-    schoolId: "eastern",
-    tradition: "confucian",
-    traditionRank: 5,
+    schoolId: "confucian",
     themes: ["ethics", "epistemology", "mind"],
-    rank: 11,
+    rank: 5,
     summary:
       "He challenged Zhu Xi's demand for extensive external investigation. Knowledge and action are one, he taught, and the mind already has an innate knowing of the good that has to be carried out, not first hunted down in things outside.",
     keyIdeas: [
@@ -1293,12 +1271,9 @@ export const philosophers: Philosopher[] = [
     mapDates: "6th c. BCE",
     dateNote:
       "Laozi is a traditional author rather than a securely dated historical person. The Daodejing is often dated to the 4th or 3rd century BCE. The marker follows the traditional sixth-century setting, as a short floruit rather than a documented lifespan.",
-    schoolId: "eastern",
-    tradition: "daoist",
-    traditionRank: 1,
-    overview: true,
+    schoolId: "daoist",
     themes: ["metaphysics", "ethics", "politics"],
-    rank: 3,
+    rank: 1,
     summary:
       "The name attached to the Daodejing, a short classic that praises the way which does not force, the strength of what is low and empty, and rule that does not overreach. The book is surer than the biography.",
     keyIdeas: [
@@ -1315,11 +1290,9 @@ export const philosophers: Philosopher[] = [
     birth: -369,
     death: -286,
     dates: "c. 369–286 BCE",
-    schoolId: "eastern",
-    tradition: "daoist",
-    traditionRank: 2,
+    schoolId: "daoist",
     themes: ["metaphysics", "epistemology", "language"],
-    rank: 12,
+    rank: 2,
     summary:
       "A collection of stories and arguments in his name that refuses to treat our distinctions as final. It asks how sure we can be of our categories, and it pictures skill, such as the butcher who never hacks, as a way of moving with the grain of things.",
     keyIdeas: [
@@ -1336,11 +1309,9 @@ export const philosophers: Philosopher[] = [
     birth: 226,
     death: 249,
     dates: "226–249",
-    schoolId: "eastern",
-    tradition: "daoist",
-    traditionRank: 3,
+    schoolId: "daoist",
     themes: ["metaphysics"],
-    rank: 13,
+    rank: 3,
     summary:
       "A short-lived commentator who read the Daodejing and the Book of Changes as philosophy. He treated the Dao as non-being in the sense of what has no fixed form: the source on which formed things depend. He belongs to the xuanxue, or mysterious learning, that also read Zhuangzi.",
     keyIdeas: [
@@ -1360,11 +1331,9 @@ export const philosophers: Philosopher[] = [
     mapDates: "c. 4th c.",
     dateNote:
       "The Yoga Sutras' date is disputed, with proposals from about the 2nd century BCE to the 4th century CE. The marker uses the later estimate, as a floruit rather than a known lifespan.",
-    schoolId: "eastern",
-    tradition: "indian",
-    traditionRank: 3,
+    schoolId: "indian",
     themes: ["mind", "metaphysics", "ethics"],
-    rank: 14,
+    rank: 3,
     summary:
       "The name attached to the Yoga Sutras. The text organizes yoga as the stilling of the fluctuations of consciousness, through an eightfold discipline and a discrimination between the seer and what is seen.",
     keyIdeas: [
@@ -1383,11 +1352,9 @@ export const philosophers: Philosopher[] = [
     dates: "traditional, c. 788–820",
     mapDates: "c. 788–820",
     dateNote: "These dates are traditional. Some scholars place him a century or more earlier.",
-    schoolId: "eastern",
-    tradition: "indian",
-    traditionRank: 1,
+    schoolId: "indian",
     themes: ["metaphysics", "epistemology"],
-    rank: 15,
+    rank: 1,
     summary:
       "The major philosopher of non-dual Vedanta. He argued that the self is not other than brahman, and that the world of separate things is an appearance shaped by ignorance. His arguments also answer Buddhist philosophers, without this map drawing a line that would pretend to a single source.",
     keyIdeas: [
@@ -1404,11 +1371,9 @@ export const philosophers: Philosopher[] = [
     birth: 1017,
     death: 1137,
     dates: "1017–1137",
-    schoolId: "eastern",
-    tradition: "indian",
-    traditionRank: 2,
+    schoolId: "indian",
     themes: ["metaphysics", "ethics"],
-    rank: 16,
+    rank: 2,
     summary:
       "He defended a theistic Vedanta against Shankara's non-dual reading. The self and the world are real, he argued, as the body of God, and devotion belongs to the path along with knowledge.",
     keyIdeas: [

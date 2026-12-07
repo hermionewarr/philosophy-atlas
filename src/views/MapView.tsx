@@ -371,15 +371,6 @@ export function MapView() {
               {layout.school.name}
               <small>{layout.school.period}</small>
             </button>
-            {layout.labels.map((label) => (
-              <span
-                key={label.id}
-                className="tradition-label"
-                style={{ left: label.x, top: label.y, color: layout.school.ink }}
-              >
-                {label.name}
-              </span>
-            ))}
             {layout.hiddenCount > 0 ? (
               <button
                 type="button"

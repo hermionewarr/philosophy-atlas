@@ -7,9 +7,10 @@ export type SchoolId =
   | "continental"
   | "analytic"
   | "pragmatism"
-  | "eastern"
-
-export type TraditionId = "buddhist" | "confucian" | "daoist" | "indian"
+  | "buddhist"
+  | "confucian"
+  | "daoist"
+  | "indian"
 
 export type EraId =
   | "ancient"
@@ -31,11 +32,6 @@ export type ThemeId =
 
 export type ZoomTier = 0 | 1 | 2
 
-export type Tradition = {
-  id: TraditionId
-  name: string
-}
-
 export type School = {
   id: SchoolId
   name: string
@@ -46,7 +42,6 @@ export type School = {
   ink: string
   x: number
   y: number
-  traditions?: Tradition[]
 }
 
 export type Philosopher = {
@@ -59,9 +54,6 @@ export type Philosopher = {
   mapDates?: string
   dateNote?: string
   schoolId: SchoolId
-  tradition?: TraditionId
-  traditionRank?: number
-  overview?: boolean
   themes: ThemeId[]
   /** Lower numbers stay visible when the cluster is collapsed. */
   rank: number

@@ -40,7 +40,6 @@ export function ListView() {
                       <strong>{person.name}</strong>
                       <small>
                         {person.dates}
-                        {person.tradition ? ` · ${person.tradition[0].toUpperCase()}${person.tradition.slice(1)}` : ""}
                       </small>
                       <em>{oneLine(person.summary)}</em>
                     </span>

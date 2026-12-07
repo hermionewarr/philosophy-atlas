@@ -47,11 +47,6 @@ export function assertAtlas() {
     if (person.birth > person.death) throw new Error(`Inverted dates on ${person.id}`)
     if (person.keyIdeas.length !== 3) throw new Error(`Expected 3 key ideas on ${person.id}`)
     if (!wikipediaUrl(person.id)) throw new Error(`Missing Wikipedia article for ${person.id}`)
-    if (person.schoolId === "eastern") {
-      if (!person.tradition || person.traditionRank == null) {
-        throw new Error(`Eastern person missing tradition data: ${person.id}`)
-      }
-    }
   }
   for (const person of philosophers) {
     for (const sourceId of person.influencedBy) {
@@ -62,10 +57,7 @@ export function assertAtlas() {
   for (const school of schools) {
     const members = philosophers.filter((person) => person.schoolId === school.id)
     if (members.length < 3) throw new Error(`${school.id} has fewer than 3 people`)
-    if (school.id === "eastern") {
-      const overview = members.filter((person) => person.overview)
-      if (overview.length !== 3) throw new Error(`Eastern overview count is ${overview.length}`)
-    } else if (members.filter((person) => person.rank <= 3).length !== 3) {
+    if (members.filter((person) => person.rank <= 3).length !== 3) {
       throw new Error(`${school.id} does not have exactly 3 overview ranks`)
     }
   }

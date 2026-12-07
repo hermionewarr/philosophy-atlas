@@ -65,11 +65,6 @@ export function SchoolFocus({ schoolId, backLabel }: { schoolId: SchoolId; backL
                 </span>
                 <span className="node-name">{person.label}</span>
                 <span className="node-dates">{person.mapDates ?? person.dates}</span>
-                {person.tradition ? (
-                  <span className="focus-tradition" style={{ color: school.ink }}>
-                    {person.tradition}
-                  </span>
-                ) : null}
                 <span className="focus-life" aria-hidden="true">
                   <span
                     style={{
