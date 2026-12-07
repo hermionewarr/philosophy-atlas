@@ -9,6 +9,7 @@ export { philosophers } from "./philosophers.ts"
 export { portraits } from "./portraits.ts"
 export { wikipediaUrl } from "./wikipedia.ts"
 export { schoolById, schools } from "./schools.ts"
+export { keyWorks } from "./works.ts"
 
 export const philosopherById = new Map(philosophers.map((person) => [person.id, person]))
 

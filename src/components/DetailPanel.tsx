@@ -1,4 +1,4 @@
-import { influencedByOf, influencedOf, portraits, primaryEra, schoolById, wikipediaUrl } from "../data/index.ts"
+import { influencedByOf, influencedOf, keyWorks, portraits, primaryEra, schoolById, wikipediaUrl } from "../data/index.ts"
 import { themeLabel } from "../lib/people.ts"
 import { useAtlas } from "../state/atlas-context.ts"
 import { IconBookmark, IconClose } from "./Icons.tsx"
@@ -33,6 +33,7 @@ export function DetailPanel() {
   const sources = influencedByOf(selected)
   const onward = influencedOf(selected)
   const saved = bookmarks.has(selected.id)
+  const works = keyWorks[selected.id]
 
   return (
     <aside className="detail is-selected" aria-label="Philosopher">
@@ -94,6 +95,23 @@ export function DetailPanel() {
           <li key={idea}>{idea}</li>
         ))}
       </ul>
+      {works ? (
+        <>
+          <h3>Key works</h3>
+          {works.note ? <p className="works-note">{works.note}</p> : null}
+          {works.works.length > 0 ? (
+            <ul className="works">
+              {works.works.map((work) => (
+                <li key={work.title}>
+                  <span className="work-title">{work.title}</span>
+                  <span className="work-date">{work.date}</span>
+                  {work.note ? <span className="work-note">{work.note}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      ) : null}
       <h3>Influenced by</h3>
       <InfluenceList people={sources} empty="No one else in this atlas is recorded as a direct source." onPick={(id) => select(id, { reveal: true })} />
       <h3>Influenced</h3>
