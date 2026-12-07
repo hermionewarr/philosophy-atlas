@@ -254,6 +254,7 @@ p { margin: 0; }
 .wiki { margin-top: 10px; font-size: 14.5px; }
 .wiki a { text-underline-offset: 3px; }
 .detail h3 { font-size: 16px; margin-top: 18px; }
+.heading-count { font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ideas { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .ideas li { display: flex; gap: 8px; }
 .ideas li::before {
