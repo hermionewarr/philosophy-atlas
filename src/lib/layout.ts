@@ -4,6 +4,25 @@ import type { Philosopher, School, ZoomTier } from "../data/types.ts"
 const COLUMN = 132
 const ROW = 148
 
+/**
+ * Schools sit further apart as more of each one is shown, more so vertically because full clusters are tall.
+ * Anchors scale from the world origin, so the zoomed-out map keeps its exact positions and a zoom can keep the
+ * point under the cursor in place by applying the same ratio.
+ */
+const SPREAD: Record<ZoomTier, { x: number; y: number }> = {
+  0: { x: 1, y: 1 },
+  1: { x: 1.1, y: 1.3 },
+  2: { x: 1.45, y: 2 },
+}
+
+export function spreadRatio(from: ZoomTier, to: ZoomTier) {
+  return { x: SPREAD[to].x / SPREAD[from].x, y: SPREAD[to].y / SPREAD[from].y }
+}
+
+export function anchorFor(school: School, tier: ZoomTier) {
+  return { x: school.x * SPREAD[tier].x, y: school.y * SPREAD[tier].y }
+}
+
 export function tierForScale(scale: number): ZoomTier {
   if (scale < 0.78) return 0
   if (scale < 1.2) return 1
@@ -62,7 +81,7 @@ function placeColumns(columns: Philosopher[][], centerX: number, topY: number) {
 
 function placeFlow(people: Philosopher[], centerX: number, centerY: number): NodePlacement[] {
   if (people.length === 0) return []
-  const maxRows = people.length <= 3 ? 1 : people.length <= 6 ? 2 : 3
+  const maxRows = people.length <= 3 ? 1 : people.length <= 6 ? 2 : people.length <= 13 ? 3 : people.length <= 20 ? 4 : 5
   const columns = chronoColumns(people, maxRows)
   const flowRows = Math.max(...columns.map((column) => column.length))
   const flowHeight = Math.max(0, flowRows - 1) * ROW
@@ -71,14 +90,15 @@ function placeFlow(people: Philosopher[], centerX: number, centerY: number): Nod
 
 export function layoutSchool(school: School, members: Philosopher[], tier: ZoomTier): SchoolLayout {
   const visible = pickVisible(members, tier)
-  const nodes = placeFlow(visible, school.x, school.y)
+  const anchor = anchorFor(school, tier)
+  const nodes = placeFlow(visible, anchor.x, anchor.y)
 
   if (nodes.length === 0) {
     return {
       school,
       nodes,
       hiddenCount: members.length,
-      bounds: { cx: school.x, cy: school.y, rx: 150, ry: 78 },
+      bounds: { cx: anchor.x, cy: anchor.y, rx: 150, ry: 78 },
     }
   }
 
@@ -159,6 +179,17 @@ export function layoutMap(people: Philosopher[], tier: ZoomTier) {
     .filter((layout): layout is SchoolLayout => layout !== null)
   separateSchools(layouts)
   return layouts
+}
+
+/** The far corner of everything drawn, so the world can grow when the full schools need more room. */
+export function mapExtent(layouts: SchoolLayout[]) {
+  let x = 0
+  let y = 0
+  for (const layout of layouts) {
+    x = Math.max(x, layout.bounds.cx + layout.bounds.rx)
+    y = Math.max(y, layout.bounds.cy + layout.bounds.ry)
+  }
+  return { x, y }
 }
 
 export function positionOf(person: Philosopher, people: Philosopher[], tier: ZoomTier) {
