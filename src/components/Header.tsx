@@ -3,11 +3,19 @@ import { Link, NavLink, useNavigate } from "react-router-dom"
 import { philosopherById, schoolById } from "../data/index.ts"
 import { searchPeople } from "../lib/people.ts"
 import { useAtlas } from "../state/atlas-context.ts"
-import { IconBookmark, IconSearch } from "./Icons.tsx"
+import { IconBookmark, IconClose, IconMenu, IconSearch } from "./Icons.tsx"
 
 const links = [
   { to: "/", label: "Explore", end: true },
   { to: "/timeline", label: "Timeline", end: false },
+  { to: "/schools", label: "Schools", end: false },
+  { to: "/about", label: "About", end: false },
+]
+
+const menuLinks = [
+  { to: "/", label: "Map", end: true },
+  { to: "/timeline", label: "Timeline", end: false },
+  { to: "/list", label: "List", end: false },
   { to: "/schools", label: "Schools", end: false },
   { to: "/about", label: "About", end: false },
 ]
@@ -18,8 +26,13 @@ export function Header() {
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const [bookmarksOpen, setBookmarksOpen] = useState(false)
+  // Phone only: the search field and nav collapse behind icon buttons.
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
   const savedRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const results = searchPeople(query)
 
   useEffect(() => {
@@ -27,26 +40,38 @@ export function Header() {
       const target = event.target as Node
       if (!searchRef.current?.contains(target)) setOpen(false)
       if (!savedRef.current?.contains(target)) setBookmarksOpen(false)
+      if (!menuRef.current?.contains(target)) setMenuOpen(false)
     }
     window.addEventListener("pointerdown", onPointer)
     return () => window.removeEventListener("pointerdown", onPointer)
   }, [])
+
+  useEffect(() => {
+    if (searchOpen) inputRef.current?.focus()
+  }, [searchOpen])
+
+  function closeSearch() {
+    setSearchOpen(false)
+    setOpen(false)
+    setQuery("")
+  }
 
   function choose(id: string) {
     select(id, { reveal: true })
     setQuery("")
     setOpen(false)
     setBookmarksOpen(false)
+    setSearchOpen(false)
     void navigate({ pathname: "/", search: `?p=${id}` })
   }
 
   return (
-    <header className="header">
+    <header className={searchOpen ? "header is-searching" : "header"}>
       <Link to="/" className="brand">
         <span className="phi" aria-hidden="true">
           φ
         </span>
-        Philosophers
+        <span className="brand-name">Philosophers</span>
       </Link>
       <nav className="nav" aria-label="Primary">
         {links.map((link) => (
@@ -64,6 +89,15 @@ export function Header() {
         </Link>
       </nav>
       <div className="header-tools">
+        <button
+          type="button"
+          className="icon-button search-toggle"
+          aria-label="Search"
+          aria-expanded={searchOpen}
+          onClick={() => setSearchOpen(true)}
+        >
+          <IconSearch />
+        </button>
         <div className="search" ref={searchRef}>
           <IconSearch className="search-icon" />
           <form
@@ -77,6 +111,7 @@ export function Header() {
             </label>
             <input
               id="atlas-search"
+              ref={inputRef}
               value={query}
               placeholder="Search philosophers, ideas, or schools..."
               autoComplete="off"
@@ -85,8 +120,14 @@ export function Header() {
                 setOpen(true)
               }}
               onFocus={() => setOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && searchOpen) closeSearch()
+              }}
             />
           </form>
+          <button type="button" className="icon-button search-close" aria-label="Close search" onClick={closeSearch}>
+            <IconClose />
+          </button>
           {open && query.trim() ? (
             <ul className="search-results">
               {results.length === 0 ? (
@@ -135,6 +176,32 @@ export function Header() {
                 })
               )}
             </ul>
+          ) : null}
+        </div>
+        <div className="menu" ref={menuRef}>
+          <button
+            type="button"
+            className="icon-button menu-toggle"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <IconMenu />
+          </button>
+          {menuOpen ? (
+            <nav className="menu-list" aria-label="Menu">
+              {menuLinks.map((link) => (
+                <NavLink
+                  key={link.label}
+                  to={link.to}
+                  end={link.end}
+                  className={({ isActive }) => (isActive ? "menu-link is-active" : "menu-link")}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </nav>
           ) : null}
         </div>
       </div>
