@@ -44,8 +44,6 @@ export type School = {
   wash: string
   ring: string
   ink: string
-  x: number
-  y: number
 }
 
 export type Philosopher = {
