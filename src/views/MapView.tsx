@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { philosopherById, philosophers, schoolById } from "../data/index.ts"
 import { WORLD } from "../data/index.ts"
-import type { Philosopher } from "../data/types.ts"
+import type { Philosopher, ZoomTier } from "../data/types.ts"
 import {
   anchorFor,
   layoutMap,
@@ -18,6 +18,40 @@ import { useAtlas } from "../state/atlas-context.ts"
 import { Portrait } from "../components/Portrait.tsx"
 
 type View = { x: number; y: number; scale: number }
+
+const MIN_SCALE = 0.32
+const MAX_SCALE = 1.7
+/** Labels keep a fixed on-screen size, so below this scale neighbouring names start to collide. */
+const LEGIBLE_SCALE = 0.5
+const DATES_SCALE = 0.6
+const NAMES_SCALE = 0.45
+const TAP_SLOP = 6
+const DOUBLE_TAP_MS = 320
+
+function clampScale(scale: number) {
+  return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
+}
+
+/** Zooms so the screen point (px, py) stays over the same place, allowing for schools spreading apart between tiers. */
+function zoomAbout(current: View, px: number, py: number, scale: number): View {
+  const worldX = (px - current.x) / current.scale
+  const worldY = (py - current.y) / current.scale
+  const ratio = spreadRatio(tierForScale(current.scale), tierForScale(scale))
+  return { scale, x: px - worldX * ratio.x * scale, y: py - worldY * ratio.y * scale }
+}
+
+type Pointer = { x: number; y: number }
+type Gesture = {
+  pointers: Map<number, Pointer>
+  start: Pointer & { vx: number; vy: number }
+  moved: boolean
+  pinch: { distance: number; mid: Pointer } | null
+}
+
+function pinchOf(pointers: Map<number, Pointer>) {
+  const [a, b] = [...pointers.values()]
+  return { distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
+}
 
 function curve(
   from: { x: number; y: number },
@@ -97,9 +131,20 @@ export function MapView() {
   const [view, setView] = useState<View>({ x: 24, y: 16, scale: 0.42 })
   const viewRef = useRef(view)
   const [animated, setAnimated] = useState(false)
-  const drag = useRef<{ id: number; x: number; y: number; vx: number; vy: number } | null>(null)
+  const animationTimer = useRef<number | undefined>(undefined)
+  const gesture = useRef<Gesture>({ pointers: new Map(), start: { x: 0, y: 0, vx: 0, vy: 0 }, moved: false, pinch: null })
+  const suppressClick = useRef(false)
+  const lastTap = useRef<{ x: number; y: number; time: number; school: boolean } | null>(null)
   const didInit = useRef(false)
   const fitRef = useRef<(() => void) | null>(null)
+
+  const apply = useCallback((next: View, duration = 0) => {
+    viewRef.current = next
+    window.clearTimeout(animationTimer.current)
+    setAnimated(duration > 0)
+    setView(next)
+    if (duration > 0) animationTimer.current = window.setTimeout(() => setAnimated(false), duration)
+  }, [])
 
   const tier = tierForScale(view.scale)
   const layouts = layoutMap(filtered, tier)
@@ -149,75 +194,48 @@ export function MapView() {
     if (!stage) return
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      setAnimated(false)
       const current = viewRef.current
       const rect = stage.getBoundingClientRect()
-      const px = event.clientX - rect.left
-      const py = event.clientY - rect.top
-      const worldX = (px - current.x) / current.scale
-      const worldY = (py - current.y) / current.scale
-      const scale = Math.min(1.7, Math.max(0.32, current.scale * Math.exp(-event.deltaY * 0.0011)))
-      const ratio = spreadRatio(tierForScale(current.scale), tierForScale(scale))
-      const next = { scale, x: px - worldX * ratio.x * scale, y: py - worldY * ratio.y * scale }
-      viewRef.current = next
-      setView(next)
+      const scale = clampScale(current.scale * Math.exp(-event.deltaY * 0.0011))
+      apply(zoomAbout(current, event.clientX - rect.left, event.clientY - rect.top, scale))
     }
     stage.addEventListener("wheel", onWheel, { passive: false })
     return () => stage.removeEventListener("wheel", onWheel)
-  }, [])
+  }, [apply])
 
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
-
-    const apply = (next: View) => {
-      viewRef.current = next
-      setView(next)
-    }
 
     const fit = () => {
       const minX = 70
       const minY = 30
       const maxX = 2140
       const maxY = 1280
-      const scale = Math.min(
-        (stage.clientWidth - 36) / (maxX - minX),
-        (stage.clientHeight - 36) / (maxY - minY),
-      )
-      const clamped = Math.min(0.72, Math.max(0.32, scale))
-      setAnimated(true)
-      apply({
-        scale: clamped,
-        x: (stage.clientWidth - (maxX - minX) * clamped) / 2 - minX * clamped,
-        y: (stage.clientHeight - (maxY - minY) * clamped) / 2 - minY * clamped,
-      })
-      window.setTimeout(() => setAnimated(false), 560)
+      const width = stage.clientWidth
+      const height = stage.clientHeight
+      const whole = Math.min((width - 36) / (maxX - minX), (height - 36) / (maxY - minY))
+      const scale = Math.min(0.72, Math.max(LEGIBLE_SCALE, whole))
+      const shownWidth = (maxX - minX) * scale
+      const shownHeight = (maxY - minY) * scale
+      // When the whole map can't be shown legibly, start from the oldest schools at the top left.
+      const x = shownWidth <= width ? (width - shownWidth) / 2 : 12
+      const y = shownHeight <= height ? (height - shownHeight) / 2 : 12
+      apply({ scale, x: x - minX * scale, y: y - minY * scale }, 560)
     }
     fitRef.current = fit
 
     const centerOn = (person: Philosopher) => {
-      const needed = requiredTier(person, philosophers)
+      const needed = Math.max(1, requiredTier(person, philosophers)) as ZoomTier
       const scale = Math.max(viewRef.current.scale, scaleForTier(needed))
       const pos = positionOf(person, philosophers, tierForScale(scale))
       if (!pos) return
-      setAnimated(true)
-      apply({
-        scale,
-        x: stage.clientWidth / 2 - pos.x * scale,
-        y: stage.clientHeight / 2 - pos.y * scale,
-      })
-      window.setTimeout(() => setAnimated(false), 560)
+      apply({ scale, x: stage.clientWidth / 2 - pos.x * scale, y: stage.clientHeight / 2 - pos.y * scale }, 560)
     }
 
     const focus = (schoolId: Philosopher["schoolId"], scale = scaleForTier(1)) => {
       const anchor = anchorFor(schoolById[schoolId], tierForScale(scale))
-      setAnimated(true)
-      apply({
-        scale,
-        x: stage.clientWidth / 2 - anchor.x * scale,
-        y: stage.clientHeight / 2 - anchor.y * scale,
-      })
-      window.setTimeout(() => setAnimated(false), 560)
+      apply({ scale, x: stage.clientWidth / 2 - anchor.x * scale, y: stage.clientHeight / 2 - anchor.y * scale }, 560)
     }
 
     if (stage.clientWidth < 20) return
@@ -234,35 +252,22 @@ export function MapView() {
       consumeSchool()
     }
 
-  }, [pendingReveal, pendingSchool, consumeReveal, consumeSchool])
+  }, [pendingReveal, pendingSchool, consumeReveal, consumeSchool, apply])
 
-  function zoomBy(factor: number) {
+  function zoomBy(factor: number, px?: number, py?: number) {
     const stage = stageRef.current
     if (!stage) return
     const current = viewRef.current
-    const px = stage.clientWidth / 2
-    const py = stage.clientHeight / 2
-    const worldX = (px - current.x) / current.scale
-    const worldY = (py - current.y) / current.scale
-    const scale = Math.min(1.7, Math.max(0.32, current.scale * factor))
-    const ratio = spreadRatio(tierForScale(current.scale), tierForScale(scale))
-    const next = { scale, x: px - worldX * ratio.x * scale, y: py - worldY * ratio.y * scale }
-    viewRef.current = next
-    setAnimated(true)
-    setView(next)
-    window.setTimeout(() => setAnimated(false), 280)
+    const scale = clampScale(current.scale * factor)
+    apply(zoomAbout(current, px ?? stage.clientWidth / 2, py ?? stage.clientHeight / 2, scale), 320)
   }
 
   useEffect(() => {
     const previous = beforeFocus.current
     if (focusedSchool || !previous) return
     beforeFocus.current = null
-    viewRef.current = previous
-    setAnimated(true)
-    setView(previous)
-    const timer = window.setTimeout(() => setAnimated(false), 560)
-    return () => window.clearTimeout(timer)
-  }, [focusedSchool])
+    apply(previous, 560)
+  }, [focusedSchool, apply])
 
   function focusSchool(layout: SchoolLayout) {
     const stage = stageRef.current
@@ -271,16 +276,116 @@ export function MapView() {
     const scale = Math.max(view.scale, scaleForTier(2))
     const target =
       layoutMap(filtered, tierForScale(scale)).find((item) => item.school.id === layout.school.id) ?? layout
-    const next = {
-      scale,
-      x: stage.clientWidth / 2 - target.bounds.cx * scale,
-      y: stage.clientHeight / 2 - target.bounds.cy * scale,
-    }
-    viewRef.current = next
-    setAnimated(true)
-    setView(next)
-    window.setTimeout(() => setAnimated(false), 560)
+    apply(
+      { scale, x: stage.clientWidth / 2 - target.bounds.cx * scale, y: stage.clientHeight / 2 - target.bounds.cy * scale },
+      560,
+    )
     openSchool(layout.school.id)
+  }
+
+  /** Brings every member of a school into view on the map itself, as large as the stage allows. */
+  function zoomToSchool(schoolId: string) {
+    const stage = stageRef.current
+    const target = layoutMap(filtered, 2).find((item) => item.school.id === schoolId)
+    if (!stage || !target) return
+    const { cx, cy, rx, ry } = target.bounds
+    const width = stage.clientWidth
+    const height = stage.clientHeight
+    const fitted = Math.min((width - 32) / (rx * 2), (height - 64) / (ry * 2))
+    // 1.2 is the smallest scale at which tierForScale shows whole schools.
+    const scale = Math.min(1.5, Math.max(1.2, fitted))
+    // A school too big for the stage starts from its title and oldest members, top left.
+    const x = rx * 2 * scale <= width - 32 ? width / 2 - cx * scale : 16 - (cx - rx) * scale
+    const y = ry * 2 * scale <= height - 64 ? height / 2 - cy * scale + 16 : 56 - (cy - ry + 18) * scale
+    apply({ scale, x, y }, 560)
+  }
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    const current = gesture.current
+    // A touch drag ends without a click, so clear the guard before anything else is pressed.
+    if (current.pointers.size === 0) suppressClick.current = false
+    const target = event.target as Element
+    if (target.closest("[data-interactive]")) return
+    if (event.pointerType === "mouse" && event.button !== 0) return
+    if (current.pointers.size >= 2) return
+    current.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (current.pointers.size === 1) {
+      current.moved = false
+      current.pinch = null
+      current.start = { x: event.clientX, y: event.clientY, vx: viewRef.current.x, vy: viewRef.current.y }
+      return
+    }
+    current.moved = true
+    suppressClick.current = true
+    current.pinch = pinchOf(current.pointers)
+    for (const id of current.pointers.keys()) {
+      if (!event.currentTarget.hasPointerCapture(id)) event.currentTarget.setPointerCapture(id)
+    }
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const current = gesture.current
+    const pointer = current.pointers.get(event.pointerId)
+    if (!pointer) return
+    pointer.x = event.clientX
+    pointer.y = event.clientY
+    if (current.pinch && current.pointers.size >= 2) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const next = pinchOf(current.pointers)
+      const previous = current.pinch
+      const view = viewRef.current
+      const zoomed = zoomAbout(
+        view,
+        previous.mid.x - rect.left,
+        previous.mid.y - rect.top,
+        clampScale(view.scale * (next.distance / previous.distance)),
+      )
+      current.pinch = next
+      apply({ ...zoomed, x: zoomed.x + next.mid.x - previous.mid.x, y: zoomed.y + next.mid.y - previous.mid.y })
+      return
+    }
+    const dx = event.clientX - current.start.x
+    const dy = event.clientY - current.start.y
+    if (!current.moved) {
+      if (Math.hypot(dx, dy) < TAP_SLOP) return
+      // Capture only once this is clearly a drag, so a plain tap still clicks the node or label beneath it.
+      current.moved = true
+      suppressClick.current = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    apply({ ...viewRef.current, x: current.start.vx + dx, y: current.start.vy + dy })
+  }
+
+  function onPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    const current = gesture.current
+    if (!current.pointers.delete(event.pointerId)) return
+    if (current.pointers.size === 1) {
+      const [rest] = [...current.pointers.values()]
+      current.pinch = null
+      current.start = { ...rest, vx: viewRef.current.x, vy: viewRef.current.y }
+      return
+    }
+    if (current.pointers.size > 0 || current.moved || event.type !== "pointerup") return
+    tap(event)
+  }
+
+  function tap(event: ReactPointerEvent<HTMLDivElement>) {
+    const target = event.target as Element
+    if (target.closest("button")) {
+      lastTap.current = null
+      return
+    }
+    const rect = event.currentTarget.getBoundingClientRect()
+    const px = event.clientX - rect.left
+    const py = event.clientY - rect.top
+    const now = event.timeStamp
+    const previous = lastTap.current
+    if (previous && now - previous.time < DOUBLE_TAP_MS && Math.hypot(px - previous.x, py - previous.y) < 32) {
+      lastTap.current = null
+      if (!previous.school) zoomBy(1.8, px, py)
+      return
+    }
+    lastTap.current = { x: px, y: py, time: now, school: Boolean(target.closest(".school-blob")) }
   }
 
   const status =
@@ -290,39 +395,31 @@ export function MapView() {
     <div
       className="map-stage"
       ref={stageRef}
-      onPointerDown={(event) => {
-        const target = event.target as HTMLElement
-        if (target.closest("[data-interactive]")) return
-        drag.current = {
-          id: event.pointerId,
-          x: event.clientX,
-          y: event.clientY,
-          vx: viewRef.current.x,
-          vy: viewRef.current.y,
-        }
-        event.currentTarget.setPointerCapture(event.pointerId)
-      }}
-      onPointerMove={(event) => {
-        const active = drag.current
-        if (!active || active.id !== event.pointerId) return
-        const next = {
-          ...viewRef.current,
-          x: active.vx + event.clientX - active.x,
-          y: active.vy + event.clientY - active.y,
-        }
-        viewRef.current = next
-        setView(next)
-      }}
-      onPointerUp={() => {
-        drag.current = null
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onClickCapture={(event) => {
+        if (!suppressClick.current) return
+        suppressClick.current = false
+        event.stopPropagation()
+        event.preventDefault()
       }}
     >
       <div
-        className={animated ? "world is-animated" : "world"}
+        className={[
+          "world",
+          animated ? "is-animated" : "",
+          view.scale < DATES_SCALE ? "is-far" : "",
+          view.scale < NAMES_SCALE ? "is-overview" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         style={{
           width: world.width,
           height: world.height,
           transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+          ["--label" as string]: 1 / view.scale,
         }}
       >
         <svg className="map-svg" width={world.width} height={world.height}>
@@ -341,9 +438,16 @@ export function MapView() {
               cy={layout.bounds.cy}
               rx={layout.bounds.rx}
               ry={layout.bounds.ry}
+              className="school-blob"
+              data-school={layout.school.id}
+              onClick={() => zoomToSchool(layout.school.id)}
               fill={layout.school.wash}
+              stroke="transparent"
+              strokeWidth={40}
               filter="url(#soften)"
-            />
+            >
+              <title>{`Zoom in on ${layout.school.name}`}</title>
+            </ellipse>
           ))}
           {edges.map((edge) => {
             const source = philosopherById.get(edge.sourceId)
@@ -375,7 +479,6 @@ export function MapView() {
             <button
               type="button"
               className="school-label"
-              data-interactive
               style={{ left: layout.bounds.cx, top: layout.bounds.cy - layout.bounds.ry + 18, color: layout.school.ink }}
               title={`Open ${layout.school.name} in order`}
               onClick={() => focusSchool(layout)}
@@ -387,7 +490,6 @@ export function MapView() {
               <button
                 type="button"
                 className="more-badge"
-                data-interactive
                 style={{ left: layout.bounds.cx + layout.bounds.rx - 28, top: layout.bounds.cy - layout.bounds.ry + 36 }}
                 aria-label={`Show all ${layout.school.name} philosophers`}
                 onClick={() => focusSchool(layout)}
@@ -409,7 +511,6 @@ export function MapView() {
               <button
                 key={person.id}
                 type="button"
-                data-interactive
                 className={["node", selected ? "is-selected" : "", dim ? "is-dim" : "", quiet ? "is-quiet" : ""]
                   .filter(Boolean)
                   .join(" ")}
