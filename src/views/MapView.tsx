@@ -4,12 +4,13 @@ import { WORLD } from "../data/index.ts"
 import type { Philosopher, ZoomTier } from "../data/types.ts"
 import {
   anchorFor,
+  carryPoint,
   layoutMap,
+  mapBounds,
   mapExtent,
   positionOf,
   requiredTier,
   scaleForTier,
-  spreadRatio,
   tierForScale,
   type SchoolLayout,
 } from "../lib/layout.ts"
@@ -26,18 +27,18 @@ const LEGIBLE_SCALE = 0.5
 const DATES_SCALE = 0.6
 const NAMES_SCALE = 0.45
 const TAP_SLOP = 6
+const TOOLS_HEIGHT = 52
 const DOUBLE_TAP_MS = 320
 
 function clampScale(scale: number) {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
 }
 
-/** Zooms so the screen point (px, py) stays over the same place, allowing for schools spreading apart between tiers. */
+/** Zooms so the screen point (px, py) stays over the same place, allowing for schools moving between tiers. */
 function zoomAbout(current: View, px: number, py: number, scale: number): View {
-  const worldX = (px - current.x) / current.scale
-  const worldY = (py - current.y) / current.scale
-  const ratio = spreadRatio(tierForScale(current.scale), tierForScale(scale))
-  return { scale, x: px - worldX * ratio.x * scale, y: py - worldY * ratio.y * scale }
+  const world = { x: (px - current.x) / current.scale, y: (py - current.y) / current.scale }
+  const carried = carryPoint(world, tierForScale(current.scale), tierForScale(scale))
+  return { scale, x: px - carried.x * scale, y: py - carried.y * scale }
 }
 
 type Pointer = { x: number; y: number }
@@ -208,19 +209,18 @@ export function MapView() {
     if (!stage) return
 
     const fit = () => {
-      const minX = 70
-      const minY = 30
-      const maxX = 2140
-      const maxY = 1280
+      const { minX, minY, maxX, maxY } = mapBounds(0)
       const width = stage.clientWidth
       const height = stage.clientHeight
       const whole = Math.min((width - 36) / (maxX - minX), (height - 36) / (maxY - minY))
       const scale = Math.min(0.72, Math.max(LEGIBLE_SCALE, whole))
       const shownWidth = (maxX - minX) * scale
       const shownHeight = (maxY - minY) * scale
+      // Keep the bottom strip clear for the map tools when there is room for it.
+      const free = height - TOOLS_HEIGHT
       // When the whole map can't be shown legibly, start from the oldest schools at the top left.
       const x = shownWidth <= width ? (width - shownWidth) / 2 : 12
-      const y = shownHeight <= height ? (height - shownHeight) / 2 : 12
+      const y = shownHeight <= free ? (free - shownHeight) / 2 : shownHeight <= height ? 0 : 12
       apply({ scale, x: x - minX * scale, y: y - minY * scale }, 560)
     }
     fitRef.current = fit

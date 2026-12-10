@@ -10,8 +10,6 @@ export const schools: School[] = [
     wash: "#e6def4",
     ring: "#8d74b8",
     ink: "#5c4a82",
-    x: 360,
-    y: 230,
   },
   {
     id: "medieval",
@@ -22,8 +20,6 @@ export const schools: School[] = [
     wash: "#f6e6c8",
     ring: "#c4963e",
     ink: "#8a6420",
-    x: 1000,
-    y: 210,
   },
   {
     id: "renaissance",
@@ -34,8 +30,6 @@ export const schools: School[] = [
     wash: "#f2e1e4",
     ring: "#a0646f",
     ink: "#6d3a44",
-    x: 690,
-    y: 375,
   },
   {
     id: "rationalism",
@@ -46,8 +40,6 @@ export const schools: School[] = [
     wash: "#d7e6f8",
     ring: "#5d87c0",
     ink: "#2e5688",
-    x: 280,
-    y: 530,
   },
   {
     id: "empiricism",
@@ -58,8 +50,6 @@ export const schools: School[] = [
     wash: "#d5eee4",
     ring: "#3e9a78",
     ink: "#1f6d54",
-    x: 300,
-    y: 880,
   },
   {
     id: "enlightenment",
@@ -70,8 +60,6 @@ export const schools: School[] = [
     wash: "#e3f0c8",
     ring: "#6f9a32",
     ink: "#4a6e1c",
-    x: 690,
-    y: 600,
   },
   {
     id: "continental",
@@ -82,8 +70,6 @@ export const schools: School[] = [
     wash: "#f8dbe6",
     ring: "#d16b8c",
     ink: "#9a3d5c",
-    x: 1080,
-    y: 530,
   },
   {
     id: "existentialism",
@@ -94,8 +80,6 @@ export const schools: School[] = [
     wash: "#ecdcec",
     ring: "#9a4f93",
     ink: "#6a2d64",
-    x: 1430,
-    y: 600,
   },
   {
     id: "structuralism",
@@ -106,8 +90,6 @@ export const schools: School[] = [
     wash: "#dcebf2",
     ring: "#4b8db0",
     ink: "#245a75",
-    x: 1080,
-    y: 1180,
   },
   {
     id: "critical",
@@ -118,8 +100,6 @@ export const schools: School[] = [
     wash: "#f3dfd3",
     ring: "#b0623a",
     ink: "#7a3a1c",
-    x: 300,
-    y: 1180,
   },
   {
     id: "analytic",
@@ -130,8 +110,6 @@ export const schools: School[] = [
     wash: "#e4dff6",
     ring: "#8b7ec4",
     ink: "#564b8e",
-    x: 1060,
-    y: 900,
   },
   {
     id: "pragmatism",
@@ -142,8 +120,6 @@ export const schools: School[] = [
     wash: "#fde7cf",
     ring: "#e09a45",
     ink: "#9a5e16",
-    x: 690,
-    y: 1120,
   },
   {
     id: "indian",
@@ -154,8 +130,6 @@ export const schools: School[] = [
     wash: "#f8d9cf",
     ring: "#c45c3e",
     ink: "#8d3824",
-    x: 1500,
-    y: 360,
   },
   {
     id: "buddhist",
@@ -166,8 +140,6 @@ export const schools: School[] = [
     wash: "#d3ecef",
     ring: "#2f8f9d",
     ink: "#1b5e68",
-    x: 1500,
-    y: 860,
   },
   {
     id: "confucian",
@@ -178,8 +150,6 @@ export const schools: School[] = [
     wash: "#f4d5dc",
     ring: "#a8324a",
     ink: "#7a1f33",
-    x: 1920,
-    y: 360,
   },
   {
     id: "daoist",
@@ -190,8 +160,6 @@ export const schools: School[] = [
     wash: "#e3e6ea",
     ring: "#6b7580",
     ink: "#3c4650",
-    x: 1920,
-    y: 860,
   },
 ]
 

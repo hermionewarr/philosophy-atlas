@@ -1,27 +1,41 @@
-import { schoolById, schools } from "../data/index.ts"
-import type { Philosopher, School, ZoomTier } from "../data/types.ts"
+import { philosophers, schoolById, schools } from "../data/index.ts"
+import type { Philosopher, School, SchoolId, ZoomTier } from "../data/types.ts"
 
 const COLUMN = 132
 const ROW = 148
 
 /**
- * Schools sit further apart as more of each one is shown, more so vertically because full clusters are tall.
- * Anchors scale from the world origin, so the zoomed-out map keeps its exact positions and a zoom can keep the
- * point under the cursor in place by applying the same ratio.
+ * Older schools sit higher and newer ones lower; `lean` is where across its block a school would like to sit
+ * (0 = left edge, 1 = right edge), staggered so neighbouring eras don't line up into columns. The Eastern
+ * traditions form their own block to the right. Every school in `schools` must appear exactly once.
  */
-const SPREAD: Record<ZoomTier, { x: number; y: number }> = {
-  0: { x: 1, y: 1 },
-  1: { x: 1.1, y: 1.3 },
-  2: { x: 1.45, y: 2 },
-}
+const WEST: { id: SchoolId; lean: number }[] = [
+  { id: "ancient", lean: 0.3 },
+  { id: "medieval", lean: 0.75 },
+  { id: "renaissance", lean: 0.2 },
+  { id: "rationalism", lean: 0.05 },
+  { id: "empiricism", lean: 0.55 },
+  { id: "enlightenment", lean: 0.95 },
+  { id: "pragmatism", lean: 0 },
+  { id: "continental", lean: 0.45 },
+  { id: "critical", lean: 0.2 },
+  { id: "existentialism", lean: 0.9 },
+  { id: "analytic", lean: 0.3 },
+  { id: "structuralism", lean: 0.7 },
+]
+const EAST: { id: SchoolId; lean: number }[] = [
+  { id: "daoist", lean: 1 },
+  { id: "confucian", lean: 0.35 },
+  { id: "buddhist", lean: 0 },
+  { id: "indian", lean: 0.9 },
+]
 
-export function spreadRatio(from: ZoomTier, to: ZoomTier) {
-  return { x: SPREAD[to].x / SPREAD[from].x, y: SPREAD[to].y / SPREAD[from].y }
-}
-
-export function anchorFor(school: School, tier: ZoomTier) {
-  return { x: school.x * SPREAD[tier].x, y: school.y * SPREAD[tier].y }
-}
+/** How far a wash's blur reaches past its ellipse. */
+export const WASH_BLUR = 28
+const ORIGIN = { x: 80, y: 120 }
+/** Room between neighbouring washes: blur on both sides plus clear space, and above each school for its title. */
+const GAP = { x: 2 * WASH_BLUR + 80, y: 2 * WASH_BLUR + 70 }
+const BLOCK_GAP = 200
 
 export function tierForScale(scale: number): ZoomTier {
   if (scale < 0.78) return 0
@@ -53,6 +67,9 @@ export type SchoolLayout = {
   hiddenCount: number
   bounds: { cx: number; cy: number; rx: number; ry: number }
 }
+
+type Box = { left: number; top: number; right: number; bottom: number }
+type Slot = { anchor: { x: number; y: number }; box: Box }
 
 function chronoColumns(people: Philosopher[], maxRows: number) {
   const columns: Philosopher[][] = []
@@ -88,9 +105,13 @@ function placeFlow(people: Philosopher[], centerX: number, centerY: number): Nod
   return placeColumns(columns, centerX, centerY - flowHeight / 2)
 }
 
-export function layoutSchool(school: School, members: Philosopher[], tier: ZoomTier): SchoolLayout {
+function placeSchool(
+  school: School,
+  members: Philosopher[],
+  tier: ZoomTier,
+  anchor: { x: number; y: number },
+): SchoolLayout {
   const visible = pickVisible(members, tier)
-  const anchor = anchorFor(school, tier)
   const nodes = placeFlow(visible, anchor.x, anchor.y)
 
   if (nodes.length === 0) {
@@ -122,63 +143,162 @@ export function layoutSchool(school: School, members: Philosopher[], tier: ZoomT
   }
 }
 
-function shiftLayout(layout: SchoolLayout, dx: number, dy: number) {
-  for (const node of layout.nodes) {
-    node.x += dx
-    node.y += dy
-  }
-  layout.bounds.cx += dx
-  layout.bounds.cy += dy
+function membersOf(people: Philosopher[], id: SchoolId) {
+  return people.filter((person) => person.schoolId === id)
 }
 
-function layoutPoints(layout: SchoolLayout) {
-  return [
-    ...layout.nodes.map((node) => ({ x: node.x, y: node.y, label: false })),
-    { x: layout.bounds.cx, y: layout.bounds.cy - layout.bounds.ry + 18, label: true },
-  ]
+function medianBirth(id: SchoolId) {
+  const births = membersOf(philosophers, id)
+    .map((person) => person.birth)
+    .sort((a, b) => a - b)
+  return births[Math.floor(births.length / 2)]
 }
 
-function separateSchools(layouts: SchoolLayout[]) {
-  for (let pass = 0; pass < 12; pass += 1) {
-    let moved = false
-    for (let i = 0; i < layouts.length; i += 1) {
-      for (let j = i + 1; j < layouts.length; j += 1) {
-        let worst = 0
-        let pushX = 0
-        let pushY = 0
-        for (const left of layoutPoints(layouts[i])) {
-          for (const right of layoutPoints(layouts[j])) {
-            const dx = right.x - left.x
-            const dy = right.y - left.y
-            const distance = Math.hypot(dx, dy) || 1
-            const needed = left.label || right.label ? 156 : 108
-            const deficit = needed - distance
-            if (deficit <= worst) continue
-            worst = deficit
-            pushX = (dx / distance) * deficit
-            pushY = (dy / distance) * deficit
-          }
-        }
-        if (worst <= 0) continue
-        if (pushY >= 0) shiftLayout(layouts[j], pushX, pushY)
-        else shiftLayout(layouts[i], -pushX, -pushY)
-        moved = true
+/**
+ * Height on the map for a year. Time is compressed towards the past (log of years before 2100), so the
+ * crowded 19th and 20th centuries get room while antiquity doesn't stretch the map.
+ */
+function timeDepth(year: number) {
+  return Math.log(2100 + 600) - Math.log(2100 - year)
+}
+
+function boxesClash(a: Box, b: Box) {
+  return (
+    a.left < b.right + GAP.x && b.left < a.right + GAP.x && a.top < b.bottom + GAP.y && b.top < a.bottom + GAP.y
+  )
+}
+
+/**
+ * Places schools oldest first, each as close as it can get to its time-based height and preferred side without
+ * its wash (plus clearance) touching any school already placed. Returns the block's right edge.
+ */
+function placeOrganic(
+  entries: { id: SchoolId; lean: number }[],
+  left: number,
+  tier: ZoomTier,
+  slots: Map<SchoolId, Slot>,
+) {
+  const sized = entries
+    .map((entry) => ({
+      ...entry,
+      year: medianBirth(entry.id),
+      size: placeSchool(schoolById[entry.id], membersOf(philosophers, entry.id), tier, { x: 0, y: 0 }).bounds,
+    }))
+    .sort((a, b) => a.year - b.year)
+  const averageWidth = sized.reduce((sum, item) => sum + item.size.rx * 2, 0) / sized.length
+  const averageHeight = sized.reduce((sum, item) => sum + item.size.ry * 2, 0) / sized.length
+  const span = averageWidth * Math.max(1.6, Math.sqrt(sized.length) * 1.05, sized.length / 3)
+  const timeScale = (averageHeight + GAP.y) * 0.85
+  const placed: Box[] = []
+  for (const item of sized) {
+    const width = item.size.rx * 2
+    const height = item.size.ry * 2
+    const wantedX = left + item.lean * Math.max(0, span - width)
+    const wantedY = ORIGIN.y + timeDepth(item.year) * timeScale
+    let best: { box: Box; score: number } | null = null
+    for (let shift = -span; shift <= span; shift += averageWidth / 6) {
+      const x = Math.min(left + Math.max(0, span - width), Math.max(left, wantedX + shift))
+      const tops = [wantedY, ...placed.map((box) => box.bottom + GAP.y)].filter((top) => top >= wantedY)
+      for (const top of tops.sort((a, b) => a - b)) {
+        const box = { left: x, right: x + width, top, bottom: top + height }
+        if (placed.some((other) => boxesClash(box, other))) continue
+        const score = (top - wantedY) * 2 + Math.abs(x - wantedX) * 0.6
+        if (!best || score < best.score) best = { box, score }
+        break
       }
     }
-    if (!moved) break
+    if (!best) throw new Error(`No room for ${item.id} on the map`)
+    placed.push(best.box)
+    const cx = (best.box.left + best.box.right) / 2
+    slots.set(item.id, {
+      anchor: { x: cx - item.size.cx, y: best.box.top + item.size.ry - item.size.cy },
+      box: best.box,
+    })
   }
+  return Math.max(...placed.map((box) => box.right))
+}
+
+const slotCache = new Map<ZoomTier, Map<SchoolId, Slot>>()
+
+/**
+ * Each school's place at a tier, sized for all of its members. Filters only ever show fewer people, so a
+ * filtered school stays inside its slot and the map doesn't shift when filters change.
+ */
+function slotsFor(tier: ZoomTier) {
+  const cached = slotCache.get(tier)
+  if (cached) return cached
+  const slots = new Map<SchoolId, Slot>()
+  const westRight = placeOrganic(WEST, ORIGIN.x, tier, slots)
+  placeOrganic(EAST, westRight + BLOCK_GAP, tier, slots)
+  slotCache.set(tier, slots)
+  return slots
+}
+
+export function anchorFor(school: School, tier: ZoomTier) {
+  const slot = slotsFor(tier).get(school.id)
+  if (!slot) throw new Error(`No map slot for ${school.id}`)
+  return slot.anchor
+}
+
+/** Everything the map draws at a tier, with room for the first row's titles. */
+export function mapBounds(tier: ZoomTier) {
+  const boxes = [...slotsFor(tier).values()].map((slot) => slot.box)
+  return {
+    minX: Math.min(...boxes.map((box) => box.left)) - WASH_BLUR,
+    minY: Math.min(...boxes.map((box) => box.top)) - 90,
+    maxX: Math.max(...boxes.map((box) => box.right)) + WASH_BLUR,
+    maxY: Math.max(...boxes.map((box) => box.bottom)) + WASH_BLUR,
+  }
+}
+
+function distanceToBox(point: { x: number; y: number }, box: Box) {
+  const dx = Math.max(box.left - point.x, 0, point.x - box.right)
+  const dy = Math.max(box.top - point.y, 0, point.y - box.bottom)
+  return Math.hypot(dx, dy)
+}
+
+/**
+ * Where a world point at one tier ends up at another: it keeps its place relative to the nearest school, so a
+ * zoom across tiers holds that school under the cursor or fingers.
+ */
+export function carryPoint(point: { x: number; y: number }, from: ZoomTier, to: ZoomTier) {
+  if (from === to) return point
+  const source = slotsFor(from)
+  const target = slotsFor(to)
+  let nearest: SchoolId | null = null
+  let best = Infinity
+  for (const [id, slot] of source) {
+    const distance = distanceToBox(point, slot.box)
+    if (distance < best) {
+      best = distance
+      nearest = id
+    }
+  }
+  const a = nearest ? source.get(nearest) : undefined
+  const b = nearest ? target.get(nearest) : undefined
+  if (!a || !b) return point
+  const ax = (a.box.left + a.box.right) / 2
+  const ay = (a.box.top + a.box.bottom) / 2
+  const bx = (b.box.left + b.box.right) / 2
+  const by = (b.box.top + b.box.bottom) / 2
+  return {
+    x: bx + ((point.x - ax) * (b.box.right - b.box.left)) / (a.box.right - a.box.left),
+    y: by + ((point.y - ay) * (b.box.bottom - b.box.top)) / (a.box.bottom - a.box.top),
+  }
+}
+
+export function layoutSchool(school: School, members: Philosopher[], tier: ZoomTier): SchoolLayout {
+  return placeSchool(school, members, tier, anchorFor(school, tier))
 }
 
 export function layoutMap(people: Philosopher[], tier: ZoomTier) {
-  const layouts = schools
+  return schools
     .map((school) => {
-      const members = people.filter((person) => person.schoolId === school.id)
+      const members = membersOf(people, school.id)
       if (members.length === 0) return null
       return layoutSchool(school, members, tier)
     })
     .filter((layout): layout is SchoolLayout => layout !== null)
-  separateSchools(layouts)
-  return layouts
 }
 
 /** The far corner of everything drawn, so the world can grow when the full schools need more room. */
@@ -208,4 +328,34 @@ export function requiredTier(person: Philosopher, people: Philosopher[]): ZoomTi
     if (pickVisible(members, tier).some((item) => item.id === person.id)) return tier
   }
   return 2
+}
+
+function washesOverlap(a: SchoolLayout["bounds"], b: SchoolLayout["bounds"]) {
+  // Bounding boxes of the blurred ellipses: if these are apart, the washes are too.
+  return (
+    Math.abs(a.cx - b.cx) < a.rx + b.rx + 2 * WASH_BLUR && Math.abs(a.cy - b.cy) < a.ry + b.ry + 2 * WASH_BLUR
+  )
+}
+
+/** Throws if a school has no place on the map, or if any two schools' washes touch at any zoom tier. */
+export function assertLayout() {
+  const placed = [...WEST.map((entry) => entry.id), ...EAST.map((entry) => entry.id)]
+  for (const school of schools) {
+    const count = placed.filter((id) => id === school.id).length
+    if (count !== 1) throw new Error(`${school.id} appears ${count} times in the map layout`)
+  }
+  const tiers: ZoomTier[] = [0, 1, 2]
+  for (const tier of tiers) {
+    const layouts = layoutMap(philosophers, tier)
+    for (let i = 0; i < layouts.length; i += 1) {
+      for (let j = i + 1; j < layouts.length; j += 1) {
+        if (washesOverlap(layouts[i].bounds, layouts[j].bounds)) {
+          throw new Error(`${layouts[i].school.id} and ${layouts[j].school.id} overlap on the map at tier ${tier}`)
+        }
+      }
+    }
+    const westRight = Math.max(...layouts.filter((l) => WEST.map((entry) => entry.id).includes(l.school.id)).map((l) => l.bounds.cx + l.bounds.rx))
+    const eastLeft = Math.min(...layouts.filter((l) => EAST.map((entry) => entry.id).includes(l.school.id)).map((l) => l.bounds.cx - l.bounds.rx))
+    if (eastLeft <= westRight) throw new Error(`Eastern traditions are not all right of the Western schools at tier ${tier}`)
+  }
 }
