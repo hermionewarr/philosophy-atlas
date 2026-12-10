@@ -5,24 +5,35 @@ const COLUMN = 132
 const ROW = 148
 
 /**
- * Western schools read like text, left to right and then down, one row per broad era. The Eastern traditions
- * form their own block to the right. Every school in `schools` must appear exactly once.
+ * Older schools sit higher and newer ones lower; `lean` is where across its block a school would like to sit
+ * (0 = left edge, 1 = right edge), staggered so neighbouring eras don't line up into columns. The Eastern
+ * traditions form their own block to the right. Every school in `schools` must appear exactly once.
  */
-const WEST: SchoolId[][] = [
-  ["ancient", "medieval", "renaissance"],
-  ["rationalism", "empiricism", "enlightenment"],
-  ["pragmatism", "continental", "existentialism"],
-  ["critical", "analytic", "structuralism"],
+const WEST: { id: SchoolId; lean: number }[] = [
+  { id: "ancient", lean: 0.3 },
+  { id: "medieval", lean: 0.75 },
+  { id: "renaissance", lean: 0.2 },
+  { id: "rationalism", lean: 0.05 },
+  { id: "empiricism", lean: 0.55 },
+  { id: "enlightenment", lean: 0.95 },
+  { id: "pragmatism", lean: 0 },
+  { id: "continental", lean: 0.45 },
+  { id: "critical", lean: 0.2 },
+  { id: "existentialism", lean: 0.9 },
+  { id: "analytic", lean: 0.3 },
+  { id: "structuralism", lean: 0.7 },
 ]
-const EAST: SchoolId[][] = [
-  ["indian", "confucian"],
-  ["buddhist", "daoist"],
+const EAST: { id: SchoolId; lean: number }[] = [
+  { id: "daoist", lean: 1 },
+  { id: "confucian", lean: 0.35 },
+  { id: "buddhist", lean: 0 },
+  { id: "indian", lean: 0.9 },
 ]
 
 /** How far a wash's blur reaches past its ellipse. */
 export const WASH_BLUR = 28
 const ORIGIN = { x: 80, y: 120 }
-/** Room between neighbouring washes: blur on both sides plus clear space, and above each row for its title. */
+/** Room between neighbouring washes: blur on both sides plus clear space, and above each school for its title. */
 const GAP = { x: 2 * WASH_BLUR + 80, y: 2 * WASH_BLUR + 70 }
 const BLOCK_GAP = 200
 
@@ -136,30 +147,75 @@ function membersOf(people: Philosopher[], id: SchoolId) {
   return people.filter((person) => person.schoolId === id)
 }
 
-/** Lays a block out as a table: each column as wide as its widest school, each row as tall as its tallest. */
-function placeBlock(rows: SchoolId[][], left: number, top: number, tier: ZoomTier, slots: Map<SchoolId, Slot>) {
-  const sizes = rows.map((row) =>
-    row.map((id) => placeSchool(schoolById[id], membersOf(philosophers, id), tier, { x: 0, y: 0 }).bounds),
+function medianBirth(id: SchoolId) {
+  const births = membersOf(philosophers, id)
+    .map((person) => person.birth)
+    .sort((a, b) => a - b)
+  return births[Math.floor(births.length / 2)]
+}
+
+/**
+ * Height on the map for a year. Time is compressed towards the past (log of years before 2100), so the
+ * crowded 19th and 20th centuries get room while antiquity doesn't stretch the map.
+ */
+function timeDepth(year: number) {
+  return Math.log(2100 + 600) - Math.log(2100 - year)
+}
+
+function boxesClash(a: Box, b: Box) {
+  return (
+    a.left < b.right + GAP.x && b.left < a.right + GAP.x && a.top < b.bottom + GAP.y && b.top < a.bottom + GAP.y
   )
-  const columnCount = Math.max(...rows.map((row) => row.length))
-  const widths = Array.from({ length: columnCount }, (_, column) =>
-    Math.max(...sizes.map((row) => (row[column] ? row[column].rx * 2 : 0))),
-  )
-  let y = top
-  rows.forEach((row, rowIndex) => {
-    let x = left
-    row.forEach((id, column) => {
-      const size = sizes[rowIndex][column]
-      const cx = x + widths[column] / 2
-      slots.set(id, {
-        anchor: { x: cx - size.cx, y: y + size.ry - size.cy },
-        box: { left: cx - size.rx, right: cx + size.rx, top: y, bottom: y + size.ry * 2 },
-      })
-      x += widths[column] + GAP.x
+}
+
+/**
+ * Places schools oldest first, each as close as it can get to its time-based height and preferred side without
+ * its wash (plus clearance) touching any school already placed. Returns the block's right edge.
+ */
+function placeOrganic(
+  entries: { id: SchoolId; lean: number }[],
+  left: number,
+  tier: ZoomTier,
+  slots: Map<SchoolId, Slot>,
+) {
+  const sized = entries
+    .map((entry) => ({
+      ...entry,
+      year: medianBirth(entry.id),
+      size: placeSchool(schoolById[entry.id], membersOf(philosophers, entry.id), tier, { x: 0, y: 0 }).bounds,
+    }))
+    .sort((a, b) => a.year - b.year)
+  const averageWidth = sized.reduce((sum, item) => sum + item.size.rx * 2, 0) / sized.length
+  const averageHeight = sized.reduce((sum, item) => sum + item.size.ry * 2, 0) / sized.length
+  const span = averageWidth * Math.max(1.6, Math.sqrt(sized.length) * 1.05, sized.length / 3)
+  const timeScale = (averageHeight + GAP.y) * 0.85
+  const placed: Box[] = []
+  for (const item of sized) {
+    const width = item.size.rx * 2
+    const height = item.size.ry * 2
+    const wantedX = left + item.lean * Math.max(0, span - width)
+    const wantedY = ORIGIN.y + timeDepth(item.year) * timeScale
+    let best: { box: Box; score: number } | null = null
+    for (let shift = -span; shift <= span; shift += averageWidth / 6) {
+      const x = Math.min(left + Math.max(0, span - width), Math.max(left, wantedX + shift))
+      const tops = [wantedY, ...placed.map((box) => box.bottom + GAP.y)].filter((top) => top >= wantedY)
+      for (const top of tops.sort((a, b) => a - b)) {
+        const box = { left: x, right: x + width, top, bottom: top + height }
+        if (placed.some((other) => boxesClash(box, other))) continue
+        const score = (top - wantedY) * 2 + Math.abs(x - wantedX) * 0.6
+        if (!best || score < best.score) best = { box, score }
+        break
+      }
+    }
+    if (!best) throw new Error(`No room for ${item.id} on the map`)
+    placed.push(best.box)
+    const cx = (best.box.left + best.box.right) / 2
+    slots.set(item.id, {
+      anchor: { x: cx - item.size.cx, y: best.box.top + item.size.ry - item.size.cy },
+      box: best.box,
     })
-    y += Math.max(...sizes[rowIndex].map((size) => size.ry * 2)) + GAP.y
-  })
-  return left + widths.reduce((sum, width) => sum + width, 0) + GAP.x * (columnCount - 1)
+  }
+  return Math.max(...placed.map((box) => box.right))
 }
 
 const slotCache = new Map<ZoomTier, Map<SchoolId, Slot>>()
@@ -172,8 +228,8 @@ function slotsFor(tier: ZoomTier) {
   const cached = slotCache.get(tier)
   if (cached) return cached
   const slots = new Map<SchoolId, Slot>()
-  const westRight = placeBlock(WEST, ORIGIN.x, ORIGIN.y, tier, slots)
-  placeBlock(EAST, westRight + BLOCK_GAP, ORIGIN.y, tier, slots)
+  const westRight = placeOrganic(WEST, ORIGIN.x, tier, slots)
+  placeOrganic(EAST, westRight + BLOCK_GAP, tier, slots)
   slotCache.set(tier, slots)
   return slots
 }
@@ -283,7 +339,7 @@ function washesOverlap(a: SchoolLayout["bounds"], b: SchoolLayout["bounds"]) {
 
 /** Throws if a school has no place on the map, or if any two schools' washes touch at any zoom tier. */
 export function assertLayout() {
-  const placed = [...WEST.flat(), ...EAST.flat()]
+  const placed = [...WEST.map((entry) => entry.id), ...EAST.map((entry) => entry.id)]
   for (const school of schools) {
     const count = placed.filter((id) => id === school.id).length
     if (count !== 1) throw new Error(`${school.id} appears ${count} times in the map layout`)
@@ -298,8 +354,8 @@ export function assertLayout() {
         }
       }
     }
-    const westRight = Math.max(...layouts.filter((l) => WEST.flat().includes(l.school.id)).map((l) => l.bounds.cx + l.bounds.rx))
-    const eastLeft = Math.min(...layouts.filter((l) => EAST.flat().includes(l.school.id)).map((l) => l.bounds.cx - l.bounds.rx))
+    const westRight = Math.max(...layouts.filter((l) => WEST.map((entry) => entry.id).includes(l.school.id)).map((l) => l.bounds.cx + l.bounds.rx))
+    const eastLeft = Math.min(...layouts.filter((l) => EAST.map((entry) => entry.id).includes(l.school.id)).map((l) => l.bounds.cx - l.bounds.rx))
     if (eastLeft <= westRight) throw new Error(`Eastern traditions are not all right of the Western schools at tier ${tier}`)
   }
 }
